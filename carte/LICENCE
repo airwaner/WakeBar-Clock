@@ -1,0 +1,18 @@
+SPDX-License-Identifier: CERN-OHL-S-2.0
+
+Matériel du WakeBar Clock : carte électronique (projet KiCad, fichiers de fabrication,
+modèle 3D de la carte) et boîtier (dossier boitier/).
+
+Ces sources sont distribuées sous la licence CERN Open Hardware Licence Version 2 -
+Strongly Reciprocal (CERN-OHL-S v2).
+
+Texte officiel de la licence :
+    https://ohwr.org/cern_ohl_s_v2.txt
+Présentation :
+    https://ohwr.org/project/cernohl/wikis/Documents/CERN-OHL-version-2
+
+Ces sources sont distribuées SANS AUCUNE GARANTIE, y compris de QUALITÉ MARCHANDE,
+de QUALITÉ SATISFAISANTE ou d'ADÉQUATION À UN USAGE PARTICULIER. Voir les conditions
+de la CERN-OHL-S v2.
+
+Source location : https://github.com/airwaner/WakeBar-Clock

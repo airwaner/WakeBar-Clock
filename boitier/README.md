@@ -1,0 +1,11 @@
+# Boîtier
+
+| Fichier | Contenu |
+|---|---|
+| `WakeBarClock_Reveil-Complet_RtP.3mf` | **prêt à imprimer** (« Ready to Print ») : projet Bambu Studio, pièces disposées et réglées |
+| `WakeBarClock_Complet.3mf` | modèle complet monté, exporté de Fusion 360 (pour voir l'assemblage) |
+| `WakeBarClock_Complet.f3d` | source Fusion 360, pour adapter le boîtier |
+
+Le modèle 3D de la carte assemblée est dans `../carte/WakeBar-Clock.step`. La carte se fixe par ses 4 trous M2,5 ; le connecteur USB-C sort à l'arrière.
+
+Licence : CERN-OHL-S v2 (`LICENCE`).

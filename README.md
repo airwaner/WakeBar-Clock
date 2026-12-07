@@ -1,0 +1,52 @@
+# WakeBar Clock
+
+**Réveil-veilleuse pour enfants, libre et open source.** *([English version](README.en.md))*
+
+L'enfant ne lit pas encore l'heure ? Une **barre lumineuse** lui montre où en est sa nuit :
+
+- **rouge** : c'est la nuit, on dort ;
+- **jaune** : on peut se réveiller et jouer calmement dans son lit ;
+- **vert** : on peut se lever.
+
+Un point blanc avance le long de la barre : une moitié de barre, c'est une moitié de nuit. Le jour, la barre reste verte et avance jusqu'au coucher, avec la **sieste** dans sa couleur si vous en prévoyez une.
+
+Le réveil affiche aussi l'heure (quatre chiffres) et le jour de la semaine (L M M J V S D). La luminosité s'adapte seule à la pièce : franche le jour, très douce dans le noir. Un **double tapotement** sur le réveil éclaire l'affichage quelques secondes.
+
+## Essayer sans rien acheter
+
+**[Le simulateur en ligne](https://airwaner.github.io/WakeBar-Clock/simulateur/)** fait tourner le vrai logiciel du réveil dans votre navigateur : la façade, l'heure que l'on fait défiler, et la vraie page de réglage.
+
+## Pour les parents
+
+- **Tout se règle depuis le téléphone**, sur le Wi-Fi de la maison : pas d'application, pas de compte, pas de cloud. La page de réglage est servie par le réveil lui-même.
+- **Deux jeux d'horaires** (jours d'école et jours sans école) : coucher, « peut se réveiller », « peut se lever ». Vous choisissez les jours d'école ; les **vacances scolaires** (zone A, B ou C) peuvent être suivies automatiquement.
+- **Grasse matinée** : un triple tapotement (ou un bouton de la page) décale le réveil d'une heure, pour une nuit.
+- **Tutoriel** : la page guide le parent pour expliquer le réveil à l'enfant, étape par étape, en le lui montrant en vrai.
+- **Personnalisation** : couleurs des chiffres, de la lettre du jour, du curseur, de la sieste, luminosités, ce qui reste allumé dans le noir. Par défaut, rien n'est à régler.
+- **Mot de passe** facultatif pour protéger les réglages ; l'enfant ne peut rien dérégler en tapotant.
+
+Guides : [monter et installer](docs/guide-montage.md) · [régler](docs/guide-reglages.md).
+
+## Fabriquer le sien
+
+| Dossier | Contenu |
+|---|---|
+| [`carte/`](carte/) | Carte électronique (KiCad 10) et fichiers de fabrication prêts pour JLCPCB : Gerber, nomenclature, positions. |
+| [`boitier/`](boitier/) | Boîtier : fichier prêt à imprimer (Bambu Studio), modèle monté, source Fusion 360. |
+| [`firmware/`](firmware/) | Logiciel de la carte (PlatformIO, ESP32-C3, Arduino). |
+| [`simulateur/`](simulateur/) | Simulateur : le cœur du firmware sur PC ou dans le navigateur. |
+| [`docs/`](docs/) | Guides et documentation technique. |
+| [`site/`](site/) | Site du projet (simulateur et flasheur en ligne). |
+
+**Installer le logiciel** : [le flasheur en ligne](https://airwaner.github.io/WakeBar-Clock/flasheur/) programme la carte par un câble USB-C, depuis Chrome ou Edge, sans rien installer.
+
+La carte (152 × 64 mm, 4 couches) porte 77 LED RGB adressables, un ESP32-C3, une horloge temps réel sauvegardée par pile, un capteur de lumière et un accéléromètre (pour les tapotements). Elle s'alimente et se programme par USB-C ; elle limite elle-même son courant pour tenir sur un petit chargeur.
+
+Documentation technique : [nomenclature](docs/technique/nomenclature.md) · [schéma](docs/technique/schema.md) · [implantation](docs/technique/implantation.md) · [firmware](docs/technique/firmware.md) · [historique des versions](CHANGELOG.md).
+
+## Licences
+
+- Logiciel (firmware, simulateur, site, scripts) : **GPL v3** ([`LICENSE`](LICENSE)).
+- Matériel (carte et boîtier) : **CERN-OHL-S v2** ([`carte/LICENCE`](carte/LICENCE)).
+
+Ce projet est fourni tel quel, sans garantie. C'est un objet pour une chambre d'enfant : vérifiez votre montage, utilisez un chargeur USB de qualité, et ne laissez pas un jeune enfant manipuler la carte nue.
