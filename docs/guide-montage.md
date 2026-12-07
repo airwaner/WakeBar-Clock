@@ -32,7 +32,7 @@ La carte se fixe par ses **4 trous M2,5**. Le connecteur USB-C sort à l'arrièr
 
 ## 4. Installer le logiciel
 
-Le plus simple : **[le flasheur en ligne](https://airwaner.github.io/WakeBar-Clock/flasheur/)**, depuis Chrome ou Edge sur un ordinateur, avec un câble USB-C qui transporte les données. Lors de la première installation, accepter d'effacer l'appareil.
+Le plus simple : **[le flasheur en ligne](https://airwaner.github.io/WakeBar-Clock/flasheur/)**, depuis Chrome ou Edge sur un ordinateur, avec un câble USB-C qui transporte les données. Lors de la première installation, accepter d'effacer l'appareil. Après un effacement, le réveil reprend le nom d'usine `wakebar` : avec plusieurs réveils, le renommer aussitôt (onglet **Plus**), en l'ouvrant par son adresse IP.
 
 Pour compiler soi-même : ouvrir le dossier [`firmware/`](../firmware/) dans VSCode avec l'extension PlatformIO, puis *Upload* (environnement `wakebar`). Détails dans la [doc firmware](technique/firmware.md).
 
@@ -66,4 +66,4 @@ Chaque branchement doit durer moins de 15 secondes.
 
 ## Pour aller plus loin
 
-La console série (USB, 115200 bauds, commande `aide`) donne l'état complet de la carte et un banc de test (`test`, `i2c`, `leds a`, `leds b`…) : voir la [doc firmware](technique/firmware.md), « Console série et banc de test ».
+La console série ([en ligne](https://airwaner.github.io/WakeBar-Clock/console/), ou tout terminal série : USB, 115200 bauds, commande `aide`) donne l'état complet de la carte et un banc de test (`test`, `i2c`, `leds a`, `leds b`…) : voir la [doc firmware](technique/firmware.md), « Console série et banc de test ».

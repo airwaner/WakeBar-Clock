@@ -38,7 +38,7 @@ Guides : [monter et installer](docs/guide-montage.md) · [régler](docs/guide-re
 | [`docs/`](docs/) | Guides et documentation technique. |
 | [`site/`](site/) | Site du projet (simulateur et flasheur en ligne). |
 
-**Installer le logiciel** : [le flasheur en ligne](https://airwaner.github.io/WakeBar-Clock/flasheur/) programme la carte par un câble USB-C, depuis Chrome ou Edge, sans rien installer.
+**Installer le logiciel** : [le flasheur en ligne](https://airwaner.github.io/WakeBar-Clock/flasheur/) programme la carte par un câble USB-C, depuis Chrome ou Edge, sans rien installer. La [console série en ligne](https://airwaner.github.io/WakeBar-Clock/console/) sert au diagnostic, par le même câble.
 
 La carte (152 × 64 mm, 4 couches) porte 77 LED RGB adressables, un ESP32-C3, une horloge temps réel sauvegardée par pile, un capteur de lumière et un accéléromètre (pour les tapotements). Elle s'alimente et se programme par USB-C ; elle limite elle-même son courant pour tenir sur un petit chargeur.
 

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WakeBar Clock — console série</title>
+<link rel="icon" href="../simulateur/icone.png">
+<style>
+:root{--fond:#101216;--carte:#1a1d23;--texte:#e8e6e1;--doux:#9a968d;--accent:#ffb347;--bord:#2c3038;--ko:#e5645a;--ok:#5bc46a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.doux{color:var(--doux)}
+a{color:var(--accent)}
+.ligne{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--bord);background:var(--carte);color:inherit;cursor:pointer}
+button.fort{background:var(--accent);color:#1a1205;border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+#etat{font-weight:600}#etat.ok{color:var(--ok)}#etat.ko{color:var(--ko)}
+#sortie{background:#07080a;border:1px solid var(--bord);border-radius:10px;padding:10px 12px;height:58vh;min-height:280px;overflow:auto;
+  font:13px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;margin:0}
+#saisie{flex:1;min-width:200px;font:14px ui-monospace,Consolas,monospace;padding:8px 10px;border-radius:8px;border:1px solid var(--bord);background:#07080a;color:inherit}
+.ko{color:var(--ko)}
+</style></head><body><main>
+<h1>Console série</h1>
+<div class="doux">Diagnostic d'un WakeBar Clock branché en USB-C · Chrome ou Edge sur ordinateur · <a href="../flasheur/">flasheur</a> · <a href="../">accueil</a></div>
+
+<p id="nonPris" class="ko" hidden>Ce navigateur ne sait pas parler au port USB : ouvrez cette page dans Chrome ou Edge, sur un ordinateur.</p>
+
+<div class="ligne">
+  <button id="b_connecter" class="fort">Se connecter</button>
+  <button id="b_deconnecter" disabled>Se déconnecter</button>
+  <span id="etat">non connecté</span>
+</div>
+<div class="ligne" id="raccourcis">
+  <button data-cmd="aide">aide</button><button data-cmd="etat">etat</button><button data-cmd="test">test</button>
+  <button data-cmd="i2c">i2c</button><button data-cmd="rtc">rtc</button><button data-cmd="vbus">vbus</button>
+  <button data-cmd="lux">lux</button><button data-cmd="acc">acc</button>
+</div>
+<pre id="sortie"></pre>
+<div class="ligne">
+  <input id="saisie" placeholder="commande, puis Entrée (ex. : etat)" autocomplete="off" disabled>
+  <button id="b_envoyer" disabled>Envoyer</button>
+  <button id="b_copier">Copier le journal</button>
+  <button id="b_effacer">Effacer</button>
+</div>
+<p class="doux">La connexion ne fait pas redémarrer le réveil. Ne pas ouvrir la console en même temps que le flasheur ou qu'un autre logiciel sur le même port. Commandes à manier avec soin : <code>usine</code> (efface tout), <code>wifi</code>, <code>heure</code>, <code>reboot</code>. Liste complète : <code>aide</code>.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const MAX=200000; // caractères gardés dans le journal
+let port=null,lecteur=null,ecrivain=null,lecture=null;
+function etat(t,c){$('etat').textContent=t;$('etat').className=c||''}
+function ecrire(t){const s=$('sortie'),bas=s.scrollTop+s.clientHeight>=s.scrollHeight-20;
+  let v=s.textContent+t;if(v.length>MAX)v=v.slice(v.length-MAX);s.textContent=v;if(bas)s.scrollTop=s.scrollHeight}
+function actif(oui){$('b_connecter').disabled=oui;$('b_deconnecter').disabled=!oui;$('saisie').disabled=!oui;$('b_envoyer').disabled=!oui;
+  for(const b of document.querySelectorAll('[data-cmd]'))b.disabled=!oui}
+async function connecter(){
+  try{
+    port=await navigator.serial.requestPort();
+    await port.open({baudRate:115200});
+    // ESP32-C3 (USB-Serial-JTAG) : DTR et RTS à 0, sinon la puce redémarre ou reste en mode programmation.
+    try{await port.setSignals({dataTerminalReady:false,requestToSend:false})}catch(e){}
+    const dec=new TextDecoderStream();lecture=port.readable.pipeTo(dec.writable).catch(()=>{});lecteur=dec.readable.getReader();
+    const enc=new TextEncoderStream();enc.readable.pipeTo(port.writable).catch(()=>{});ecrivain=enc.writable.getWriter();
+    actif(true);etat('connecté','ok');ecrire('\n--- connecté ---\n');$('saisie').focus();
+    for(;;){const {value,done}=await lecteur.read();if(done)break;if(value)ecrire(value.replace(/\r\n/g,'\n').replace(/\r/g,''))}
+  }catch(e){if(e&&e.name!=='NotFoundError'){ecrire('\n--- '+e.message+' ---\n');etat('erreur','ko')}}
+  await fermer()}
+async function fermer(){
+  try{if(lecteur){await lecteur.cancel();lecteur.releaseLock()}}catch(e){}
+  try{if(ecrivain){await ecrivain.close()}}catch(e){}
+  try{if(lecture)await lecture}catch(e){}
+  try{if(port)await port.close()}catch(e){}
+  if(port)ecrire('\n--- déconnecté ---\n');
+  port=lecteur=ecrivain=lecture=null;actif(false);if($('etat').className!=='ko')etat('non connecté')}
+async function envoyer(cmd){if(!ecrivain||!cmd)return;await ecrivain.write(cmd+'\r\n')}
+$('b_connecter').onclick=connecter;
+$('b_deconnecter').onclick=fermer;
+$('b_envoyer').onclick=()=>{envoyer($('saisie').value.trim());$('saisie').value=''};
+$('saisie').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('b_envoyer').onclick()}};
+for(const b of document.querySelectorAll('[data-cmd]'))b.onclick=()=>envoyer(b.dataset.cmd);
+$('b_effacer').onclick=()=>{$('sortie').textContent=''};
+$('b_copier').onclick=()=>navigator.clipboard.writeText($('sortie').textContent);
+if(!('serial' in navigator)){$('nonPris').hidden=false;$('b_connecter').disabled=true}
+actif(false);
+</script></body></html>
