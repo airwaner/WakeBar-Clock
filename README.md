@@ -5,6 +5,7 @@ Publié sur GitHub Pages depuis la branche `gh-pages`, qui reprend ce dossier (`
 | Dossier | Contenu | Reconstruire |
 |---|---|---|
 | `simulateur/` | le simulateur en ligne (cœur du firmware en WebAssembly) | `python simulateur/web/construire.py` (Emscripten) |
+| `console/` | console série Web Serial (diagnostic, sans redémarrer la carte) | page autonome, rien à construire |
 | `flasheur/` | le flasheur ESP Web Tools et les binaires | voir ci-dessous |
 
 Flasheur : compiler `firmware/` (environnement `wakebar`), puis fusionner bootloader, table de partitions et application en un seul fichier, posé à l'adresse 0 :

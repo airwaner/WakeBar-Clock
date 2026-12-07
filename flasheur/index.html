@@ -38,6 +38,7 @@ esp-web-install-button{--esp-tools-button-color:#ffb347;--esp-tools-button-text-
 <li>Cliquez sur <b>Brancher et installer</b>, puis choisissez le port qui apparaît (souvent « USB JTAG/serial debug unit »).</li>
 <li><b>Première installation</b> : acceptez d'<b>effacer l'appareil</b>. <b>Mise à jour</b> : n'effacez pas, vos réglages et votre Wi-Fi sont gardés.</li>
 <li>Attendez la fin (une minute environ). La carte redémarre et affiche <code>HELLO</code>.</li>
+<li>Après un effacement, le réveil reprend le nom d'usine <code>wakebar</code> : si vous avez plusieurs réveils, donnez-lui tout de suite un autre nom (onglet « Plus »), en l'ouvrant par son adresse IP pour être sûr de régler le bon.</li>
 </ol>
 
 <h2>Ensuite : le relier au Wi-Fi de la maison</h2>
@@ -47,6 +48,9 @@ esp-web-install-button{--esp-tools-button-color:#ffb347;--esp-tools-button-text-
 <li>La page de réglage s'ouvre d'elle-même ; sinon, allez sur <code>http://192.168.4.1</code>. Choisissez le Wi-Fi de la maison : le réveil redémarre et s'y connecte.</li>
 <li>Ensuite, la page de réglage est à l'adresse <code>http://wakebar.local</code>. Le guide de réglage est dans le <a href="https://github.com/airwaner/WakeBar-Clock/blob/main/docs/guide-reglages.md">dépôt</a>.</li>
 </ol>
+
+<h2>Diagnostic</h2>
+<p>La <a href="../console/">console série</a> se connecte au réveil par le même câble, sans le faire redémarrer : état complet (<code>etat</code>), banc de test (<code>test</code>), mesures (<code>rtc</code>, <code>vbus</code>, <code>lux</code>…). Fermez cette page-ci avant de l'utiliser.</p>
 
 <h2>Si la carte n'est pas reconnue</h2>
 <p>Essayez un autre câble ou un autre port USB. Sinon, débranchez la carte, reliez les pastilles de test <code>TP7</code> (GPIO9) et <code>TP6</code> (masse), voisines au dos de la carte, avec une pince ou un fil, rebranchez, relâchez, puis recommencez l'installation : la carte démarre alors en mode programmation.</p>
