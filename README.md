@@ -2,6 +2,8 @@
 
 **Réveil-veilleuse pour enfants, libre et open source.** *([English version](README.en.md))*
 
+![WakeBar Clock la nuit : chiffres et barre rouges, le point blanc avance](docs/img/facade-nuit.png)
+
 L'enfant ne lit pas encore l'heure ? Une **barre lumineuse** lui montre où en est sa nuit :
 
 - **rouge** : c'est la nuit, on dort ;
@@ -9,6 +11,16 @@ L'enfant ne lit pas encore l'heure ? Une **barre lumineuse** lui montre où en e
 - **vert** : on peut se lever.
 
 Un point blanc avance le long de la barre : une moitié de barre, c'est une moitié de nuit. Le jour, la barre reste verte et avance jusqu'au coucher, avec la **sieste** dans sa couleur si vous en prévoyez une.
+
+| La nuit : rouge, on dort | « Peut se réveiller » : jaune |
+|---|---|
+| ![Nuit](docs/img/facade-nuit.png) | ![Jaune](docs/img/facade-jaune.png) |
+| **« Peut se lever » : tout passe au vert** | **Le jour : la barre verte avance jusqu'au coucher** |
+| ![Vert](docs/img/facade-vert.png) | ![Journée](docs/img/facade-journee.png) |
+| **Pendant la sieste : sa propre couleur** | **Dans le noir : très doux** |
+| ![Sieste](docs/img/facade-sieste.png) | ![Dans le noir](docs/img/facade-noir.png) |
+
+*Images du simulateur, qui fait tourner le vrai logiciel du réveil (rendu derrière le diffuseur approximatif).*
 
 Le réveil affiche aussi l'heure (quatre chiffres) et le jour de la semaine (L M M J V S D). La luminosité s'adapte seule à la pièce : franche le jour, très douce dans le noir. Un **double tapotement** sur le réveil éclaire l'affichage quelques secondes.
 
@@ -25,6 +37,8 @@ Le réveil affiche aussi l'heure (quatre chiffres) et le jour de la semaine (L M
 - **Personnalisation** : couleurs des chiffres, de la lettre du jour, du curseur, de la sieste, luminosités, ce qui reste allumé dans le noir. Par défaut, rien n'est à régler.
 - **Mot de passe** facultatif pour protéger les réglages ; l'enfant ne peut rien dérégler en tapotant.
 
+<p align="center"><img src="docs/img/page-rythme.png" width="300" alt="Page de réglage : horaires"> &nbsp; <img src="docs/img/page-affichage.png" width="300" alt="Page de réglage : affichage"></p>
+
 Guides : [monter et installer](docs/guide-montage.md) · [régler](docs/guide-reglages.md).
 
 ## Fabriquer le sien
@@ -39,6 +53,10 @@ Guides : [monter et installer](docs/guide-montage.md) · [régler](docs/guide-re
 | [`site/`](site/) | Site du projet (simulateur et flasheur en ligne). |
 
 **Installer le logiciel** : [le flasheur en ligne](https://airwaner.github.io/WakeBar-Clock/flasheur/) programme la carte par un câble USB-C, depuis Chrome ou Edge, sans rien installer. La [console série en ligne](https://airwaner.github.io/WakeBar-Clock/console/) sert au diagnostic, par le même câble.
+
+| Face avant | Face arrière |
+|---|---|
+| ![Carte, face avant](docs/img/T10-face-avant.png) | ![Carte, face arrière](docs/img/T10-face-arriere.png) |
 
 La carte (152 × 64 mm, 4 couches) porte 77 LED RGB adressables, un ESP32-C3, une horloge temps réel sauvegardée par pile, un capteur de lumière et un accéléromètre (pour les tapotements). Elle s'alimente et se programme par USB-C ; elle limite elle-même son courant pour tenir sur un petit chargeur.
 

@@ -2,6 +2,8 @@
 
 **An open-source "okay-to-wake" clock and night light for children.** *([Version française](README.md))*
 
+![WakeBar Clock at night](docs/img/facade-nuit.png)
+
 Children who cannot read the time yet see **how far along their night is** on a light bar:
 
 - **red**: night time, keep sleeping;
@@ -10,11 +12,17 @@ Children who cannot read the time yet see **how far along their night is** on a 
 
 A white dot moves along the bar: half a bar means half the night. During the day the bar stays green and moves on towards bedtime, with the optional **nap** shown in its own colour.
 
+| Night: red | Okay to wake: yellow | Okay to get up: green | Daytime, with a nap |
+|---|---|---|---|
+| ![Night](docs/img/facade-nuit.png) | ![Yellow](docs/img/facade-jaune.png) | ![Green](docs/img/facade-vert.png) | ![Day with nap](docs/img/facade-sieste.png) |
+
 The clock also shows the time and the day of the week, adapts its brightness to the room, and lights up for a few seconds on a **double tap**.
 
 - **[Online simulator](https://airwaner.github.io/WakeBar-Clock/simulateur/)**: the real firmware, compiled to WebAssembly, running in your browser.
 - **[Browser flasher](https://airwaner.github.io/WakeBar-Clock/flasheur/)**: program a board over USB-C from Chrome or Edge, nothing to install.
 - Settings from any phone on the home Wi-Fi: no app, no account, no cloud.
+
+![The PCB, front side](docs/img/T10-face-avant.png)
 
 ## Repository
 

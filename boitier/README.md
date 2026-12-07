@@ -1,5 +1,7 @@
 # Boîtier
 
+<img src="../docs/img/boitier-fusion.png" width="360" alt="Boîtier, vue Fusion 360">
+
 | Fichier | Contenu |
 |---|---|
 | `WakeBarClock_Reveil-Complet_RtP.3mf` | **prêt à imprimer** (« Ready to Print ») : projet Bambu Studio, pièces disposées et réglées |

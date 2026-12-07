@@ -2,7 +2,11 @@
 
 Projet **KiCad 10** : ouvrir `WakeBar-Clock.kicad_pro`. Les symboles, empreintes et modèles 3D propres au projet sont dans la bibliothèque `JLCImport` (dossiers `JLCImport.*`), référencée par le projet lui-même.
 
-![Face avant](../docs/img/T10-face-avant.png)
+| Face avant | Face arrière |
+|---|---|
+| ![Face avant](../docs/img/T10-face-avant.png) | ![Face arrière](../docs/img/T10-face-arriere.png) |
+
+![Cuivre](../docs/img/T10-cuivre.png)
 
 - **152 × 64 mm**, 4 couches, 1,6 mm, assemblage **double face** (LED, capteur de lumière en face avant ; ESP32-C3, USB-C, RTC, accéléromètre, régulateur en face arrière).
 - **77 LED RGB adressables** en deux chaînes : 4 chiffres de 7 segments, deux-points, 7 lettres de jour (5050), frise de 40 LED (2020).

@@ -16,9 +16,16 @@ Pour découvrir la page sans réveil : le **[simulateur en ligne](https://airwan
 | La journée, jusqu'au coucher | verte, le point avance ; au bout, le rouge du soir. La sieste, si elle est prévue, apparaît en orange à sa place | couleur de jour (orange pendant la sieste) |
 | Au coucher | le vert sort par la gauche, la barre de nuit entre par la droite | |
 
+| Nuit | Jaune | Vert | Journée et sieste |
+|---|---|---|---|
+| ![Nuit](img/facade-nuit.png) | ![Jaune](img/facade-jaune.png) | ![Vert](img/facade-vert.png) | ![Sieste](img/facade-sieste.png) |
+
 Dans le noir, tout est très doux ; dans une pièce éclairée, l'affichage est franc. Un **double tapotement** éclaire l'affichage 10 secondes.
 
 ## Onglet Rythme
+
+<img src="img/page-rythme.png" width="260" align="right" alt="Onglet Rythme">
+
 
 - **Horaires** : deux colonnes, **jours d'école** et **sans école**, avec pour chacune le coucher, « peut se réveiller » et « peut se lever ». Par défaut : 20:00 · 06:45 · 07:15 les jours d'école, 20:30 · 07:30 · 08:00 sinon.
 - **Jours d'école** : cochez-les (par défaut lundi, mardi, jeudi, vendredi). Une nuit suit les horaires de **son matin** : la nuit du vendredi au samedi suit « sans école », coucher du vendredi compris.
@@ -26,13 +33,20 @@ Dans le noir, tout est très doux ; dans une pièce éclairée, l'affichage est 
 - **Sieste** : cochez les types de journée où elle a lieu (école, sans école, vacances), son heure et sa durée (par défaut 13:30, 90 min). Elle s'affiche en orange sur la barre de jour ; les chiffres prennent la même couleur pendant la sieste.
 - **Grasse matinée : +1 h** : décale « peut se réveiller » et « peut se lever » d'une heure, pour une seule nuit. Même effet qu'un **triple tapotement** sur le réveil (accepté de 3 h avant le coucher jusqu'au réveil ; un second triple tapotement annule). Le réveil confirme en affichant en vert la nouvelle heure de lever.
 
+<br clear="right">
+
 ## Onglet Affichage
+
+<img src="img/page-affichage.png" width="260" align="right" alt="Onglet Affichage">
+
 
 - **Luminosités** : jour, nuit, et après un double tapotement. Pendant le réglage, le réveil montre le résultat en direct.
 - **Dans le noir** : ce qui reste allumé (l'heure et le jour, la frise). Tout décocher donne le noir complet, sauf après un tapotement.
 - **Le jour : la frise, jusqu'au coucher** : la barre de jour (activée par défaut). Décochée, la barre s'éteint après le vert du matin et revient au coucher ; la sieste, si elle est prévue, l'allume le temps de la sieste.
 - **Deux-points** : fixes, ou clignotants dans une pièce éclairée, dans le noir, ou toujours ; clignotement doux ou franc.
 - **Point blanc de la frise** : fixe, ou qui « respire » à la seconde (en douceur ou franchement) ; **diffus** (glisse d'une LED à l'autre, par défaut) ou **précis** (une seule LED).
+
+<br clear="right">
 
 ## Onglet Couleurs
 
