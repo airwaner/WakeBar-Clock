@@ -191,6 +191,13 @@ details.aide[open] p{display:block}
 <label>Mot de passe des réglages (sans identifiant ; vide = aucun) <span class="doux" id="mdp_etat"></span></label><input type="password" id="mdp_admin" maxlength="31" placeholder="inchangé">
 <p style="margin:10px 0 0"><button id="b_reboot">Redémarrer</button><button id="b_usine">Réglages d'usine</button><button id="b_acc_revoir">Revoir l'accueil</button></p>
 </section>
+<section><details><summary>Home Assistant (MQTT) <span class="doux" id="mqtt_etat"></span></summary>
+<p class="doux">Le réveil s'annonce tout seul dans Home Assistant (découverte MQTT) sous son nom réseau : luminosité en lux, ambiance (sombre / éclairée), phase, signal Wi-Fi. Il fonctionne de la même façon sans serveur.</p>
+<div class="ligne" style="margin:7px 0 4px"><input type="checkbox" id="mqtt"><label for="mqtt">Envoyer à Home Assistant</label></div>
+<div class="ligne"><div style="flex:3"><label>Serveur MQTT (adresse IP ou nom)</label><input type="text" id="mqtt_hote" maxlength="63"></div><div style="flex:1"><label>Port</label><input type="number" id="mqtt_port" min="1" max="65535"></div></div>
+<label>Identifiant (vide = sans)</label><input type="text" id="mqtt_util" maxlength="31" autocomplete="off">
+<label>Mot de passe <span class="doux" id="mqtt_mdp_etat"></span></label><input type="password" id="mqtt_mdp" maxlength="63" placeholder="inchangé" autocomplete="new-password">
+</details></section>
 <section><details><summary>Mise à jour du logiciel</summary>
 <p class="doux">Fichier <code>firmware.bin</code> du firmware compilé.</p>
 <input type="file" id="f_maj" accept=".bin">
@@ -280,7 +287,7 @@ for(let i=0;i<3;i++)$('si'+i).addEventListener('change',async()=>{visSieste();if
 function masqueEcole(){let m=0;for(let i=0;i<7;i++)if($('je'+i).checked)m|=1<<i;return m}
 for(let i=0;i<7;i++)$('je'+i).addEventListener('change',async()=>{if(!pret)return;
   try{await poster('/api/reglages',{jours_ecole:masqueEcole()});dire('Enregistré');rafraichir()}catch(x){dire('Échec : '+x.message)}});
-const CHAMPS=OPTIONS.concat(['frise_jour','cur_precis','cur_jour','cur_nuit','c_sieste','sieste_debut','sieste_duree','s_coucher','s_reveil','s_lever','w_coucher','w_reveil','w_lever','lum_jour','lum_nuit','lum_tap','nuit_digits','nuit_frise','vacances','zone','gain_frise','gain_jours','duree_vert','seuil_lux','hyst_lux','seuil_tap','tz','nom']);
+const CHAMPS=OPTIONS.concat(['frise_jour','cur_precis','cur_jour','cur_nuit','c_sieste','sieste_debut','sieste_duree','s_coucher','s_reveil','s_lever','w_coucher','w_reveil','w_lever','lum_jour','lum_nuit','lum_tap','nuit_digits','nuit_frise','vacances','zone','gain_frise','gain_jours','duree_vert','seuil_lux','hyst_lux','seuil_tap','tz','nom','mqtt','mqtt_hote','mqtt_port','mqtt_util']);
 function valeur(e){return e.type==='checkbox'?(e.checked?'1':'0'):e.value}
 // cur_precis est une liste « 0 / 1 » : réponse booléenne de l'API convertie à la lecture
 function afficherCurseur(e){const v=$('v_'+e.id);if(v)v.textContent=e.value+' %'}
@@ -299,14 +306,16 @@ async function chargerReglages(){
   for(let i=0;i<7;i++)$('je'+i).checked=!!((r.jours_ecole>>i)&1);
   for(let i=0;i<3;i++)$('si'+i).checked=!!((r.sieste>>i)&1);visSieste();
   $('mdp_etat').textContent=r.mdp?'· défini':'· aucun';
+  if($('mqtt_mdp_etat'))$('mqtt_mdp_etat').textContent=r.mqtt_mdp?'· défini':'· aucun';
   lireComposes(r);visibilite();pret=true}
 const attente={};
 function envoyer(e){
   clearTimeout(attente[e.id]);
   attente[e.id]=setTimeout(async()=>{try{await poster('/api/reglages',{[e.id]:valeur(e)});dire('Enregistré');
-    if(e.id==='mdp_admin'){garderMdp(e.value);$('mdp_etat').textContent=e.value?'· défini':'· aucun';e.value=''}}catch(x){dire('Échec : '+x.message)}},(e.type==='range'||e.type==='color')?350:0)}
+    if(e.id==='mdp_admin'){garderMdp(e.value);$('mdp_etat').textContent=e.value?'· défini':'· aucun';e.value=''}
+    if(e.id==='mqtt_mdp'){$('mqtt_mdp_etat').textContent=e.value?'· défini':'· aucun';e.value=''}}catch(x){dire('Échec : '+x.message)}},(e.type==='range'||e.type==='color')?350:0)}
 function apercu(e){const d={mode:e.dataset.apercu};if(e.dataset.jeu)d.jeu=e.dataset.jeu;poster('/api/apercu',d).catch(()=>{})}
-for(const c of CHAMPS.concat(['mdp_admin'])){const e=$(c);
+for(const c of CHAMPS.concat(['mdp_admin','mqtt_mdp'])){const e=$(c);
   e.addEventListener('change',()=>{if(e.type==='checkbox'||e.tagName==='SELECT')visibilite();if(pret)envoyer(e);if(pret&&e.tagName==='SELECT'&&e.dataset.apercu)apercu(e)});
   if(e.type==='range'||e.type==='color')e.addEventListener('input',()=>{afficherCurseur(e);if(!pret)return;envoyer(e);if(e.dataset.apercu)apercu(e)})}
 const PHASES={jour:'Journée',dodo:'Dodo',reveil:'Peut se réveiller',lever:'Peut se lever'};
@@ -349,6 +358,8 @@ async function rafraichir(){
     const aRegler=!s.wifi.configure||(s.wifi.ap&&!s.wifi.connecte)||((!s.connue||!s.validee)&&!s.simu);
     let o='rythme';try{o=localStorage.getItem('onglet')||'rythme'}catch(x){}
     if(aRegler){ouvrir('wifi',false);remplirHeure()}else ouvrir($('o_'+o)?o:'rythme',false)}
+  const MQTT={desactive:'· désactivé','sans serveur':'· serveur à renseigner','attente wifi':'· attend le Wi-Fi',connexion:'· connexion…',connecte:'· connecté'};
+  if(s.mqtt)$('mqtt_etat').textContent=MQTT[s.mqtt]||s.mqtt;
   $('tech').textContent=JSON.stringify(s,null,1)}
 // ---- Accueil de première configuration ----
 // Affiché une fois par téléphone (mémoire du navigateur), quand la page est ouverte depuis le

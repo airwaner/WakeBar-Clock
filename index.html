@@ -2,36 +2,87 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WakeBar Clock — réveil-veilleuse pour enfants</title>
+<meta name="description" content="Réveil-veilleuse pour enfants, libre et open source : une barre lumineuse rouge, jaune, verte montre à l'enfant où en est sa nuit.">
+<meta property="og:title" content="WakeBar Clock — « Je peux me lever ? » La barre répond.">
+<meta property="og:description" content="Réveil-veilleuse pour enfants, libre et open source : rouge on dort, jaune on peut se réveiller, vert on peut se lever.">
+<meta property="og:image" content="https://airwaner.github.io/WakeBar-Clock/img/photo-nuit.jpg">
 <link rel="icon" href="simulateur/icone.png">
 <style>
 :root{--fond:#101216;--carte:#1a1d23;--texte:#e8e6e1;--doux:#9a968d;--accent:#ffb347;--bord:#2c3038}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.55 system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:28px 18px 48px}
-h1{font-size:1.7rem;margin:0 0 4px}
+main{max-width:980px;margin:0 auto;padding:0 18px 48px}
 .doux{color:var(--doux)}
-.frise{display:flex;gap:4px;margin:22px 0 26px}
+/* en-tête : photo pleine largeur, titre par-dessus */
+.hero{position:relative;margin:0 -18px;min-height:420px;background:#000 url(img/photo-nuit.jpg) center/cover no-repeat;display:flex;align-items:flex-end}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,11,14,.92) 0%,rgba(10,11,14,.35) 45%,rgba(10,11,14,0) 70%)}
+.hero div{position:relative;z-index:1;padding:28px 24px}
+.hero h1{font-size:2.3rem;line-height:1.15;margin:0 0 8px}
+.hero p{margin:0;font-size:1.15rem;color:#ddd8cf}
+.frise{display:flex;gap:4px;margin:26px 0 8px}
 .frise i{flex:1;height:12px;border-radius:6px;background:#c0161a}
 .frise i.j{background:#f0b400}.frise i.v{background:#14c24a}.frise i.c{background:#fff1d2;box-shadow:0 0 10px #fff1d2}
-.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+h2{font-size:1.45rem;margin:34px 0 10px}
+.trois{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.trois figure{margin:0;background:var(--carte);border:1px solid var(--bord);border-radius:14px;overflow:hidden}
+.trois img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+.trois figcaption{padding:10px 14px}
+.trois b{display:block;font-size:1.05rem}
+.atouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:6px}
+.atouts div{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:14px 16px}
+.atouts b{display:block;color:var(--accent);margin-bottom:2px}
+.vrai{width:100%;border-radius:14px;display:block;border:1px solid var(--bord)}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 a.bloc{display:block;background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none}
 a.bloc:hover{border-color:var(--accent)}
 a.bloc b{display:block;font-size:1.1rem;margin-bottom:4px;color:var(--accent)}
+a.bloc.fort{border-color:var(--accent)}
 p{margin:10px 0}
-footer{margin-top:30px;font-size:.85rem}
+small{font-size:.8rem}
+footer{margin-top:34px;font-size:.85rem}
 footer a{color:var(--accent)}
+/* téléphone : la photo en entier, le titre dessous (sinon il cache le réveil) */
+@media(max-width:600px){.hero{display:block;min-height:0;padding-top:75%;background:var(--fond) url(img/photo-nuit.jpg) top/100% auto no-repeat}
+.hero::after{display:none}.hero div{padding:14px 18px 0}.hero h1{font-size:1.6rem}.hero p{font-size:1rem}}
 </style></head><body><main>
-<h1>WakeBar Clock</h1>
-<div class="doux">Réveil-veilleuse pour enfants, libre et open source</div>
-<img src="img/facade-nuit.png" alt="WakeBar Clock la nuit" style="width:100%;border-radius:14px;margin:18px 0 0;display:block">
-<div class="frise"><i></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="j"></i><i class="j"></i><i class="v"></i><i class="v"></i></div>
-<p>L'enfant ne lit pas encore l'heure ? Une barre lumineuse lui montre <b>où en est sa nuit</b> : rouge, on dort ; jaune, on peut se réveiller et jouer calmement ; vert, on peut se lever. Le jour, la barre verte avance jusqu'au coucher, avec la sieste si vous en prévoyez une.</p>
-<p>Tout se règle depuis un téléphone, sans application ni compte : horaires de semaine et de week-end, vacances scolaires, couleurs, luminosité de nuit.</p>
+
+<section class="hero" role="img" aria-label="Le réveil dans une chambre d'enfant, la nuit : chiffres et barre rouges, l'enfant dort">
+<div><h1>« Je peux me lever ? »<br>La barre répond.</h1>
+<p>WakeBar Clock, le réveil-veilleuse qui montre à l'enfant où en est sa nuit. Libre et open source.</p></div>
+</section>
+
+<div class="frise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="j"></i><i class="j"></i><i class="v"></i><i class="v"></i></div>
+<p>L'enfant ne lit pas encore l'heure ? Il regarde la couleur, et il sait. Un point blanc avance le long de la barre : une moitié de barre, c'est une moitié de nuit. Fini les négociations à 5 h du matin.</p>
+
+<h2>Trois couleurs, rien à lire</h2>
+<div class="trois">
+<figure><img src="img/photo-nuit.jpg" alt="La nuit : chiffres et barre rouges" loading="lazy"><figcaption><b>🔴 La nuit : on dort</b><span class="doux">Chiffres et barre rouges, tout doux dans le noir.</span></figcaption></figure>
+<figure><img src="img/photo-reveil.jpg" alt="Peut se réveiller : chiffres jaunes" loading="lazy"><figcaption><b>🟡 On peut se réveiller</b><span class="doux">On joue calmement dans son lit.</span></figcaption></figure>
+<figure><img src="img/photo-lever.jpg" alt="Peut se lever : tout est vert" loading="lazy"><figcaption><b>🟢 On peut se lever</b><span class="doux">Tout passe au vert : bonjour !</span></figcaption></figure>
+</div>
+<p><small class="doux">Mises en situation : illustrations générées par IA, enfants fictifs. Le rendu exact est celui du simulateur, ci-dessous.</small></p>
+
+<h2>Pensé pour les parents</h2>
+<div class="atouts">
+<div><b>Rien à installer</b>Tout se règle depuis le téléphone, sur le Wi-Fi de la maison : pas d'application, pas de compte, pas de cloud.</div>
+<div><b>Doux la nuit</b>La luminosité suit la chambre : franche le jour, une lueur à peine visible dans le noir.</div>
+<div><b>Semaine, week-end, vacances</b>Deux jeux d'horaires, les jours d'école au choix, les vacances scolaires suivies toutes seules.</div>
+<div><b>Grasse matinée, sieste</b>Un triple tapotement décale le réveil d'une heure ; la sieste a sa couleur sur la barre du jour.</div>
+<div><b>Tutoriel</b>La page guide le parent pour expliquer le réveil à l'enfant, en le lui montrant en vrai.</div>
+<div><b>Home Assistant</b>En option : luminosité de la chambre, sombre ou éclairée, et phase de la nuit, par MQTT.</div>
+</div>
+
+<h2>Ce que voit l'enfant, en vrai</h2>
+<img class="vrai" src="img/facade-journee.png" alt="Façade du simulateur en journée : barre verte, sieste en orange" loading="lazy">
+<p class="doux">Le simulateur fait tourner le vrai logiciel du réveil : essayez-le, faites défiler une nuit en accéléré, ouvrez la vraie page de réglage.</p>
+
+<h2>Essayer, fabriquer</h2>
 <div class="grille">
-<a class="bloc" href="simulateur/"><b>Essayer le simulateur</b>Le vrai logiciel du réveil, dans votre navigateur : la façade, l'heure qui défile, la vraie page de réglage.</a>
+<a class="bloc fort" href="simulateur/"><b>Essayer le simulateur</b>Le vrai logiciel du réveil, dans votre navigateur : la façade, l'heure qui défile, la vraie page de réglage.</a>
+<a class="bloc" href="https://github.com/airwaner/WakeBar-Clock"><b>Le fabriquer</b>Carte KiCad prête pour la fabrication, boîtier à imprimer, firmware, guides de montage et de réglage.</a>
 <a class="bloc" href="flasheur/"><b>Installer le logiciel</b>Programmer une carte par un câble USB-C, depuis Chrome ou Edge, sans rien installer.</a>
 <a class="bloc" href="console/"><b>Console série</b>Diagnostic d'un réveil branché en USB-C : état, banc de test, mesures.</a>
-<a class="bloc" href="https://github.com/airwaner/WakeBar-Clock"><b>Les sources</b>Carte KiCad, fichiers de fabrication, boîtier à imprimer, firmware, guides de montage et de réglage.</a>
 </div>
+
 <footer class="doux">Logiciel sous licence GPL v3, matériel sous licence CERN-OHL-S v2. <a href="https://github.com/airwaner/WakeBar-Clock">github.com/airwaner/WakeBar-Clock</a></footer>
 </main></body></html>
