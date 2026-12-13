@@ -49,6 +49,14 @@ static const ParamCourant paramCourant;
 // Réglages que le cœur ne connaît pas mais que la page de réglage affiche.
 static int seuilTap = 48;
 static string zone = "B", fuseau = "", nomAppareil = "wakebar";
+// Réglages MQTT (v0.9.0) : seulement gardés, le simulateur n'a pas de client MQTT.
+static bool mqttActif = false;
+static string mqttHote, mqttUtil;
+static int mqttPort = 1883;
+// Mise à jour simulée (v0.9.0) : l'animation « UPdt » sur DUREE_MAJ_SIMU_MS, puis « donE ».
+static const uint32_t DUREE_MAJ_SIMU_MS = 8000;
+static uint32_t majDebut = 0;
+static bool majSimulee = false;
 
 // Horloge simulée : secondes locales absolues (jour * 86400 + secondes depuis minuit).
 static double tLocal = 0.0;
@@ -119,6 +127,11 @@ static void pas() {
         tSeconde = ms;
         coeur.alimentation(vbus);
         if (!demo) coeur.expirerGrasseMatinee(tempsCourant());
+    }
+    if (majSimulee) {
+        const uint32_t e = ms - majDebut;
+        if (e < DUREE_MAJ_SIMU_MS) coeur.miseAJour(ms, (float)e / (float)DUREE_MAJ_SIMU_MS);
+        else coeur.finMiseAJour(ms, true), majSimulee = false;
     }
     uint16_t brut[NB_CANAUX];
     coeur.rendre(ms, 0.020f, tempsCourant(), brut);
@@ -257,7 +270,9 @@ static string jsonEtat() {
     j += fmt(",\"acc_ok\":true,\"taps\":%u,\"rtc\":\"simulateur\"", (unsigned)coeur.nbTaps);
     j += ",\"wifi\":{\"connecte\":true,\"configure\":true,\"ssid\":\"simulateur\",\"memorises\":[\"simulateur\"],\"ip\":\"127.0.0.1\",\"rssi\":-50,\"ap\":false,\"ap_nom\":\"\",\"wps\":\"aucun\"}";
     j += ",\"vacances\":{\"etat\":\"non simule\",\"nb\":0}";
-    j += ",\"pilote\":\"simulateur\",\"trames\":0,\"tas\":0}";
+    j += ",\"pilote\":\"simulateur\",\"trames\":0,\"tas\":0,\"mqtt\":\"";
+    j += mqttActif ? "sans serveur" : "desactive";
+    j += "\"}";
     return j;
 }
 
@@ -311,7 +326,9 @@ static string jsonReglages() {
              (int)c.siesteJours, hhmm(c.siesteDebutMin).c_str(), (int)c.siesteDureeMin, vf(c.scene.curseurPrecis));
     j += ",\"cur_jour\":\"" + hexCouleur(c.scene.curseurJour) + "\",\"cur_nuit\":\"" + hexCouleur(c.scene.curseurNuit) +
          "\",\"c_sieste\":\"" + hexCouleur(c.scene.sieste) + "\",\"mdp\":false";
-    j += ",\"zone\":" + json(zone) + ",\"tz\":" + json(fuseau) + ",\"nom\":" + json(nomAppareil) + "}";
+    j += ",\"zone\":" + json(zone) + ",\"tz\":" + json(fuseau) + ",\"nom\":" + json(nomAppareil);
+    j += fmt(",\"mqtt\":%s,\"mqtt_port\":%d,\"mqtt_mdp\":false", vf(mqttActif), mqttPort);
+    j += ",\"mqtt_hote\":" + json(mqttHote) + ",\"mqtt_util\":" + json(mqttUtil) + "}";
     return j;
 }
 
@@ -378,6 +395,10 @@ static void posterReglages(const Args& args) {
     a(args, "zone", zone);
     a(args, "tz", fuseau);
     a(args, "nom", nomAppareil);
+    if (a(args, "mqtt", v)) mqttActif = v == "1";
+    a(args, "mqtt_hote", mqttHote);
+    a(args, "mqtt_util", mqttUtil);
+    if (a(args, "mqtt_port", v)) mqttPort = (int)borner(atoi(v.c_str()), 1, 65535);
 }
 
 // ---------- API propre au simulateur ----------
@@ -433,6 +454,7 @@ static void commande(const Args& args) {
     }
     if (a(args, "reel", v)) revenirAuTempsReel();
     if (a(args, "tap", v)) tapoter(atoi(v.c_str()));
+    if (a(args, "maj", v)) majSimulee = true, majDebut = ms;
 }
 
 // ---------- Réponse à une requête (commune aux deux constructions) ----------
@@ -519,7 +541,10 @@ static Reponse repondre(const string& methode, const string& chemin, const strin
         R(200, J, ok);
     } else if (chemin == "/api/scan") R(200, J, "{\"fini\":true,\"reseaux\":[{\"ssid\":\"simulateur\",\"rssi\":-50}]}");
     else if (chemin == "/api/wifi") R(200, J, ok);
-    else if (chemin == "/maj") R(500, "text/plain; charset=utf-8", "indisponible dans le simulateur");
+    else if (chemin == "/maj") {
+        majSimulee = true, majDebut = ms;  // on montre l'animation ; rien n'est installé
+        R(500, "text/plain; charset=utf-8", "indisponible dans le simulateur (animation seulement)");
+    }
     else R(404, "text/plain", "introuvable");
     return rep;
 }

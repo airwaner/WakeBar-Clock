@@ -50,7 +50,7 @@ iframe{width:100%;height:900px;border:1px solid var(--bord);border-radius:12px;b
 <div class="ligne"><button data-lux="0.5">Nuit noire</button><button data-lux="4">Veilleuse</button><button data-lux="40">Pénombre</button><button data-lux="400">Plein jour</button></div>
 <div class="ligne"><input type="checkbox" id="lux_ok" checked><label for="lux_ok" style="margin:0">capteur de lumière présent</label></div>
 <label>Tension USB : <span class="val" id="v_vbus"></span></label><input type="range" id="vbus" min="440" max="520" value="500">
-<div class="ligne"><button class="fort" data-tap="2">Double tapotement</button><button class="fort" data-tap="3">Triple tapotement</button></div>
+<div class="ligne"><button class="fort" data-tap="2">Double tapotement</button><button class="fort" data-tap="3">Triple tapotement</button><button id="b_maj_simu">Mise à jour (animation)</button></div>
 <div class="doux">La bascule jour / nuit attend 3 s de confirmation, comme sur la carte.</div>
 </div>
 
@@ -136,6 +136,7 @@ $('i_heure').onchange=e=>{if(e.target.value)commander({heure:e.target.value})};
 $('i_date').onchange=e=>{if(e.target.value)commander({date:e.target.value})};
 for(const b of document.querySelectorAll('[data-saut]'))b.onclick=()=>commander({saut:b.dataset.saut});
 for(const b of document.querySelectorAll('[data-tap]'))b.onclick=()=>commander({tap:b.dataset.tap});
+document.getElementById('b_maj_simu').onclick=()=>commander({maj:'1'});
 $('expo').oninput=()=>{expo=Math.pow(10,$('expo').value/20);$('v_expo').textContent='× '+expo.toFixed(expo<10?1:0);dessiner()};
 majLux();$('vbus').oninput();$('expo').oninput();boucle();
 </script></body></html>

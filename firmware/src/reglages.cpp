@@ -91,6 +91,11 @@ void reglages_charger() {
     lireChaine(p, "tz", r.tz, sizeof(r.tz));
     lireChaine(p, "nom", r.nom, sizeof(r.nom));
     lireChaine(p, "mdp_admin", r.mdpAdmin, sizeof(r.mdpAdmin));
+    r.mqttActif = p.getBool("mqtt", r.mqttActif);
+    lireChaine(p, "mqtt_hote", r.mqttHote, sizeof(r.mqttHote));
+    r.mqttPort = p.getUShort("mqtt_port", r.mqttPort);
+    lireChaine(p, "mqtt_util", r.mqttUtil, sizeof(r.mqttUtil));
+    lireChaine(p, "mqtt_mdp", r.mqttMdp, sizeof(r.mqttMdp));
     // Wi-Fi : clés « wifi_ssid » / « wifi_mdp » pour le premier (comme avant la v0.6.0),
     // « wifi_ssid1 » … « wifi_ssid3 » pour les suivants.
     for (int i = 0; i < Reglages::NB_WIFI; i++) {
@@ -160,6 +165,11 @@ void reglages_enregistrer() {
     p.putString("tz", r.tz);
     p.putString("nom", r.nom);
     p.putString("mdp_admin", r.mdpAdmin);
+    p.putBool("mqtt", r.mqttActif);
+    p.putString("mqtt_hote", r.mqttHote);
+    p.putUShort("mqtt_port", r.mqttPort);
+    p.putString("mqtt_util", r.mqttUtil);
+    p.putString("mqtt_mdp", r.mqttMdp);
     for (int i = 0; i < Reglages::NB_WIFI; i++) {
         char ks[16], km[16];
         snprintf(ks, sizeof(ks), i ? "wifi_ssid%d" : "wifi_ssid", i);

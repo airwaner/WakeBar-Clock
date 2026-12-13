@@ -357,9 +357,29 @@ void Coeur::rendre(uint32_t ms, float dt, const Temps& t, uint16_t consignes[NB_
     if (tuto_) appliquerTuto(e, t, (float)ecoule(ms, tutoDebut_) / 1000.0f);
 
     if (!tuto_ && e.annonce == Annonce::Aucune) e.message = message(ms, e.masquesMessage);
+    if (maj_ && ecoule(ms, majDernier_) >= (majFin_ ? DUREE_FIN_MAJ_MS : DELAI_MAJ_MS)) maj_ = false;
+    if (maj_) {
+        e.maj = true;
+        e.majAvance = majAvance_;
+        e.majFin = majFin_;
+        e.voile = 1.0f;
+    }
 
     scene.pas(e, config.scene, dt);
     scene.consignes(consignes);
+}
+
+void Coeur::miseAJour(uint32_t ms, float avance) {
+    maj_ = true;
+    majFin_ = 0;
+    majAvance_ = avance;
+    majDernier_ = ms;
+}
+
+void Coeur::finMiseAJour(uint32_t ms, bool reussie) {
+    maj_ = true;
+    majFin_ = reussie ? 1 : 2;
+    majDernier_ = ms;
 }
 
 // Message à montrer sur les chiffres à cet instant, s'il y en a un.

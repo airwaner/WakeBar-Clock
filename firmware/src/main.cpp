@@ -17,6 +17,7 @@
 #include "horloge.h"
 #include "journal.h"
 #include "leds.h"
+#include "mqtt.h"
 #include "reglages.h"
 #include "reseau.h"
 #include "vacances.h"
@@ -27,6 +28,7 @@ EtatAppli etat;
 
 static Coeur coeur;
 static bool renduSuspendu = false;
+static uint32_t tRendu = 0;  // dernier rendu des LED
 
 static Temps tempsDe(const Instant& i) {
     Temps t;
@@ -258,7 +260,7 @@ void appli_nourrirChien() { esp_task_wdt_reset(); }
 static const char* nomEtape(uint32_t e) {
     static const char* const NOMS[] = {"aucune", "reseau et page web", "console", "accelerometre (I2C)",
                                        "capteur de lumiere (I2C)", "mesure VBUS", "horloge et RTC (I2C)",
-                                       "calendrier scolaire", "rendu des LED", "pause", "essai d'ecretage"};
+                                       "calendrier scolaire", "rendu des LED", "pause", "essai d'ecretage", "MQTT"};
     return e < sizeof(NOMS) / sizeof(NOMS[0]) ? NOMS[e] : "inconnue";
 }
 
@@ -288,6 +290,29 @@ static void rendre(uint32_t ms, float dt) {
     if (etal.actif && (int32_t)(ms - etal.debutMs) >= (int32_t)DUREE_ETAL_MS) etal = {};
     if (etal.actif) consignesEtalonnage(consignes);
     if (!renduSuspendu) leds_ecrire(consignes);  // l'écrêtage de courant est appliqué là
+}
+
+// Rend si la période de rendu est écoulée (boucle principale, et réception OTA qui la bloque).
+static void rendreSiDu(uint32_t ms) {
+    if ((int32_t)(ms - tRendu) < (int32_t)PERIODE_RENDU_MS) return;
+    const float dt = (float)(ms - tRendu) / 1000.0f;
+    tRendu = ms;
+    appli_trace(Etape::Rendu);
+    rendre(ms, dt);
+}
+
+void appli_majProgres(float avance) {
+    const uint32_t ms = millis();
+    coeur.miseAJour(ms, avance);
+    rendreSiDu(ms);
+    appli_nourrirChien();
+}
+
+void appli_majFin(bool reussie) {
+    const uint32_t ms = millis();
+    coeur.finMiseAJour(ms, reussie);
+    tRendu = ms - PERIODE_RENDU_MS;  // rendu immédiat
+    rendreSiDu(ms);
 }
 
 // ---------- Arduino ----------
@@ -370,12 +395,14 @@ void setup() {
 }
 
 void loop() {
-    static uint32_t tTaps = 0, tLux = 0, tSeconde = 0, tRendu = 0;
+    static uint32_t tTaps = 0, tLux = 0, tSeconde = 0;
     const uint32_t ms = millis();
 
     toursBoucle++;
     appli_trace(Etape::Reseau);
     reseau_boucle();
+    appli_trace(Etape::Mqtt);
+    mqtt_boucle();
     appli_trace(Etape::Console);
     console_boucle();
 
@@ -397,12 +424,7 @@ void loop() {
             coupures = 0;
         }
     }
-    if (ms - tRendu >= PERIODE_RENDU_MS) {
-        const float dt = (float)(ms - tRendu) / 1000.0f;
-        tRendu = ms;
-        appli_trace(Etape::Rendu);
-        rendre(ms, dt);
-    }
+    rendreSiDu(ms);
     appli_trace(Etape::Pause);
     delay(1);
 }

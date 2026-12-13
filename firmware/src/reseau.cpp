@@ -15,6 +15,7 @@
 #include "console.h"
 #include "horloge.h"
 #include "leds.h"
+#include "mqtt.h"
 #include "page_web.h"
 #include "reglages.h"
 #include "vacances.h"
@@ -301,6 +302,7 @@ static String jsonEtat() {
     j += String(",\"tas\":") + ESP.getFreeHeap();
     j += String(",\"depuis_s\":") + (millis() / 1000) + ",\"demarrage\":\"" + appli_causeDemarrage() + "\"";
     j += String(",\"blocage\":\"") + appli_traceBlocage() + "\"";
+    j += String(",\"mqtt\":\"") + mqtt_etat() + "\"";
     {  // garde rapide sur VBUS (v0.7.11)
         const EtatGarde g = leds_garde();
         char b[160];
@@ -376,6 +378,11 @@ static String jsonReglages() {
     j += String(",\"zone\":\"") + r.zone + "\"";
     j += ",\"tz\":" + jsonChaine(r.tz);
     j += ",\"nom\":" + jsonChaine(r.nom);
+    j += String(",\"mqtt\":") + cleBool(r.mqttActif);
+    j += ",\"mqtt_hote\":" + jsonChaine(r.mqttHote);
+    j += String(",\"mqtt_port\":") + r.mqttPort;
+    j += ",\"mqtt_util\":" + jsonChaine(r.mqttUtil);
+    j += String(",\"mqtt_mdp\":") + cleBool(r.mqttMdp[0] != 0);
     return j + "}";  // les mots de passe ne sont jamais renvoyés
 }
 
@@ -511,6 +518,11 @@ static void surReglages() {
     change |= argChaine("tz", r.tz, sizeof(r.tz));
     change |= argChaine("nom", r.nom, sizeof(r.nom));
     change |= argChaine("mdp_admin", r.mdpAdmin, sizeof(r.mdpAdmin));
+    change |= argBool("mqtt", r.mqttActif);
+    change |= argChaine("mqtt_hote", r.mqttHote, sizeof(r.mqttHote));
+    change |= argEntier("mqtt_port", r.mqttPort, 1, 65535);
+    change |= argChaine("mqtt_util", r.mqttUtil, sizeof(r.mqttUtil));
+    change |= argChaine("mqtt_mdp", r.mqttMdp, sizeof(r.mqttMdp));  // mqtt_util et mqtt_mdp : relance par mqtt_boucle()
     if (change || vacances) {
         reglages_enregistrer();
         appli_reglagesModifies();
@@ -658,17 +670,28 @@ static void surAction() {
 
 // Mise à jour OTA : le fichier arrive par morceaux, écrit directement dans l'emplacement
 // d'application inactif. Le démarrage ne bascule dessus que si l'écriture est complète.
+// v0.9.0 : « UPdt » et l'animation de la frise pendant l'envoi (appli_majProgres), l'avancement
+// étant rapporté à la taille de la requête (le fichier en fait l'essentiel).
 static void surMajMorceau() {
     HTTPUpload& u = serveur.upload();
     if (u.status == UPLOAD_FILE_START) {
         majReussie = false;
         if (!mdpOk()) return;
         Update.begin(UPDATE_SIZE_UNKNOWN);
+        if (Update.isRunning()) appli_majProgres(0.0f);
     } else if (u.status == UPLOAD_FILE_WRITE) {
-        if (Update.isRunning()) Update.write(u.buf, u.currentSize);
+        if (Update.isRunning()) {
+            Update.write(u.buf, u.currentSize);
+            const int total = serveur.clientContentLength();
+            appli_majProgres(total > 0 ? (float)u.totalSize / (float)total : 0.0f);
+        }
     } else if (u.status == UPLOAD_FILE_END) {
-        if (Update.isRunning()) majReussie = Update.end(true);
+        if (Update.isRunning()) {
+            majReussie = Update.end(true);
+            if (!majReussie) appli_majFin(false);
+        }
     } else if (u.status == UPLOAD_FILE_ABORTED) {
+        if (Update.isRunning()) appli_majFin(false);
         Update.abort();
     }
 }
@@ -677,7 +700,8 @@ static void surMajFin() {
     if (!autorise()) return;
     if (majReussie) {
         serveur.send(200, "text/plain", "ok");
-        redemarrerMs = millis() + 1000;
+        appli_majFin(true);
+        redemarrerMs = millis() + 2500;  // « donE » visible avant le redémarrage
     } else {
         serveur.send(500, "text/plain", Update.errorString());
     }

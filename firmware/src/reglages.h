@@ -58,6 +58,13 @@ struct Reglages {
     // Code du point d'accès (v0.8.0) : mot de passe Wi-Fi « 0000xxxx », xxxx = codeAp (0 à 9999),
     // tiré au hasard au premier démarrage, gardé, retiré par 3 débranchements rapides. -1 = à tirer.
     int16_t codeAp = -1;
+    // Home Assistant par MQTT (v0.9.0, choix de conception) : DÉSACTIVÉ par défaut. Le mot de passe
+    // n'est jamais renvoyé par l'API.
+    bool mqttActif = false;
+    char mqttHote[64] = "";       // adresse ou nom du serveur MQTT
+    uint16_t mqttPort = 1883;
+    char mqttUtil[32] = "";       // identifiant, vide = sans
+    char mqttMdp[64] = "";
     // Wi-Fi mémorisés (v0.6.0) : jusqu'à NB_WIFI, wifi[0] = le dernier qui a marché (ou le
     // dernier ajouté). Essayés à tour de rôle à partir de wifi[0].
     static constexpr int NB_WIFI = 4;

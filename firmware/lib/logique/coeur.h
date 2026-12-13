@@ -24,6 +24,8 @@ constexpr int32_t AVANCE_GESTE_S = 3 * 3600; // triple tapotement accepté dès 
 constexpr uint32_t TEMPO_LUX_MS = 3000;      // confirmation avant bascule jour/nuit (choix de conception, v0.7.6)
 constexpr float LUX_BLANC = 300.0f;          // au-delà, les digits sont entièrement blancs
 constexpr int NB_ETAPES_TUTO = 12;           // tutoriel parent / enfant (docs/technique/firmware.md) ; 12 depuis la v0.8.0 (la journée)
+constexpr uint32_t DELAI_MAJ_MS = 10000;     // mise à jour sans nouvelle depuis 10 s : abandonnée
+constexpr uint32_t DUREE_FIN_MAJ_MS = 4000;  // « donE » ou « Err » montré 4 s
 constexpr uint32_t DELAI_TUTO_MS = 15u * 60u * 1000u;  // arrêt seul, 15 min après la dernière commande
 
 // L'heure, telle que la voit le cœur. « jour » = date locale en jours depuis le 1970-01-01.
@@ -102,6 +104,13 @@ public:
     int etapeTuto() const { return tuto_; }
     uint32_t gestesTuto = 0;  // doubles tapotements reçus depuis le début de l'étape
 
+    // --- Mise à jour du logiciel (v0.9.0) ---
+    // avance de 0 à 1, à chaque morceau reçu. Sans nouvelle pendant DELAI_MAJ_MS, l'affichage
+    // habituel revient (envoi interrompu). fin() : « donE » ou « Err » pendant DUREE_FIN_MAJ_MS.
+    void miseAJour(uint32_t ms, float avance);
+    void finMiseAJour(uint32_t ms, bool reussie);
+    bool majEnCours() const { return maj_ && majFin_ == 0; }
+
     // --- Mesures ---
     void lumiere(uint32_t ms, bool capteurOk, float lux);  // deux fois par seconde
     float alimentation(float vbus);                        // une fois par seconde ; renvoie le plafond en mA
@@ -161,6 +170,10 @@ private:
     bool helloFait_ = false, helloEnCours_ = false;
     uint32_t helloDebut_ = 0;
     int32_t jourMatin_ = 0;  // matin de la nuit « nuit »
+    bool maj_ = false;
+    float majAvance_ = 0.0f;
+    int majFin_ = 0;
+    uint32_t majDernier_ = 0;
     bool message(uint32_t ms, uint8_t masques[4]);
     void appliquerTuto(EntreeScene& e, const Temps& t, float s) const;
 };

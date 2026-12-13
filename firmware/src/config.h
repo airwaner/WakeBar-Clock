@@ -3,7 +3,7 @@
 #pragma once
 #include <stdint.h>
 
-#define VERSION_FIRMWARE "0.8.0"
+#define VERSION_FIRMWARE "0.9.0"
 
 // --- Broches de l'ESP32-C3 ---
 constexpr int PIN_ACC_INT = 0;     // LIS2DH12 INT1, actif haut

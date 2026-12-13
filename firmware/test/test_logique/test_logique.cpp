@@ -715,6 +715,45 @@ static void test_scene_annonce() {
     TEST_ASSERT_TRUE(allumee(s, IDX_FRISE + 39));
 }
 
+static void test_scene_maj() {
+    Scene s;
+    EntreeScene e = entreeJour();
+    e.sombre = true;  // de nuit aussi : au moins la luminosité « tapotement »
+    e.maj = true;
+    e.majAvance = 0.5f;
+    s.figer(e, ParamScene());
+    // « UPdt » : U = B C D E F, pas de A sur le premier chiffre
+    TEST_ASSERT_FALSE(allumee(s, idxDigit(0) + 0));
+    TEST_ASSERT_TRUE(allumee(s, idxDigit(0) + 1));
+    TEST_ASSERT_TRUE(s.percu(idxDigit(0) + 1, 2) > 0.0f);           // magenta : du bleu
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, s.percu(idxDigit(0) + 1, 1));     // et pas de vert
+    TEST_ASSERT_TRUE(s.percu(IDX_FRISE + 5, 0) > s.percu(IDX_FRISE + NB_FRISE - 5, 0));  // première moitié remplie
+    e.majFin = 1;
+    s.figer(e, ParamScene());
+    TEST_ASSERT_TRUE(s.percu(IDX_FRISE + NB_FRISE - 1, 1) > 0.0f);  // « donE » : frise verte
+}
+
+static void test_coeur_maj() {
+    Coeur c;
+    Temps t;
+    t.connue = t.validee = true;
+    t.jour = 20000;
+    t.secondes = 12 * 3600;
+    t.heure = 12;
+    uint16_t out[NB_CANAUX];
+    c.miseAJour(1000, 0.3f);
+    TEST_ASSERT_TRUE(c.majEnCours());
+    c.rendre(1000 + DELAI_MAJ_MS - 1, 0.02f, t, out);
+    TEST_ASSERT_TRUE(c.scene.percu(IDX_FRISE, 2) > 0.0f);  // magenta en tête de frise
+    c.miseAJour(5000, 0.6f);
+    c.rendre(4990, 0.02f, t, out);  // instant de rendu antérieur à la dernière nouvelle : pas d'abandon
+    TEST_ASSERT_TRUE(c.majEnCours());
+    c.rendre(5000 + DELAI_MAJ_MS, 0.02f, t, out);  // plus de nouvelle : abandonnée
+    TEST_ASSERT_FALSE(c.majEnCours());
+    c.finMiseAJour(30000, false);
+    TEST_ASSERT_FALSE(c.majEnCours());
+}
+
 static void test_gamma() {
     TEST_ASSERT_EQUAL_UINT16(0, Scene::gamma(0.0f));
     TEST_ASSERT_EQUAL_UINT16(0, Scene::gamma(-1.0f));
@@ -1094,6 +1133,8 @@ int main(int, char**) {
     RUN_TEST(test_scene_degrade);
     RUN_TEST(test_scene_fondu);
     RUN_TEST(test_scene_annonce);
+    RUN_TEST(test_scene_maj);
+    RUN_TEST(test_coeur_maj);
     RUN_TEST(test_gamma);
     RUN_TEST(test_garde_vbus);
     RUN_TEST(test_limiteur_pente);

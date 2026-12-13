@@ -10,6 +10,7 @@
 #include "courant.h"
 #include "horloge.h"
 #include "leds.h"
+#include "mqtt.h"
 #include "reglages.h"
 #include "reseau.h"
 #include "vacances.h"
@@ -69,6 +70,7 @@ static void afficherEtat() {
                   etat.grasseMatinee ? " (grasse matinee)" : "");
     Serial.printf("Lumiere : %.1f lx, %s, capteur %s\r\n", etat.lux, etat.sombre ? "sombre" : "clair",
                   etat.luxOk ? "present" : "ABSENT");
+    Serial.printf("MQTT    : %s\r\n", mqtt_etat());
     Serial.printf("Alim    : VBUS %.2f V, plafond %.0f mA, lumiere %.0f mA, ecretage x%.2f\r\n", etat.vbus, etat.plafond,
                   leds_courantLumiere_mA(), leds_echelle());
     {

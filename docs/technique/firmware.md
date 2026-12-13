@@ -1,12 +1,12 @@
 # Firmware
 
-**Version 0.8.0.** Ce document décrit ce qui est codé et comment s'en servir : outils, simulateur, organisation du code, rendu, frise, réseau, sécurité, console. La logique pure est couverte par 46 tests unitaires qui passent sur PC. Historique des versions : `CHANGELOG.md` à la racine du dépôt.
+**Version 0.9.0.** Ce document décrit ce qui est codé et comment s'en servir : outils, simulateur, organisation du code, rendu, frise, réseau, sécurité, console. La logique pure est couverte par 48 tests unitaires qui passent sur PC. Historique des versions : `CHANGELOG.md` à la racine du dépôt.
 
 ---
 
 ## Outils et commandes
 
-Projet PlatformIO dans le dossier `firmware/` du dépôt (`firmware/platformio.ini`) : ouvrir ce dossier dans VSCode avec l'extension PlatformIO. Socle : **Arduino-ESP32 2.0.11** (plateforme `espressif32@6.4.0`), carte `esp32-c3-devkitm-1`. `Serial` est le port USB natif de l'ESP32-C3 (USB-Serial-JTAG, 115200 bauds). Partition `min_spiffs.csv` : deux emplacements d'application de 1,9 Mo (mise à jour OTA), pas de système de fichiers. Taille actuelle : 1,07 Mo, soit 57 %.
+Projet PlatformIO dans le dossier `firmware/` du dépôt (`firmware/platformio.ini`) : ouvrir ce dossier dans VSCode avec l'extension PlatformIO. Socle : **Arduino-ESP32 2.0.11** (plateforme `espressif32@6.4.0`), carte `esp32-c3-devkitm-1`. `Serial` est le port USB natif de l'ESP32-C3 (USB-Serial-JTAG, 115200 bauds). Partition `min_spiffs.csv` : deux emplacements d'application de 1,9 Mo (mise à jour OTA), pas de système de fichiers. Taille actuelle : 1,18 Mo, soit 60 %.
 
 | Environnement | Rôle |
 |---|---|
@@ -84,9 +84,10 @@ src/                  COUCHE MATÉRIELLE
   horloge.h/.cpp        NTP, RTC, sauvegarde NVS, heure simulée
   vacances.h/.cpp       calendrier scolaire (API Éducation nationale)
   reseau.h/.cpp         Wi-Fi, point d'accès, mDNS, serveur web, OTA
+  mqtt.h/.cpp           Home Assistant par MQTT (option, client esp-mqtt)
   page_web.h            la page de réglage (HTML embarqué)
   console.h/.cpp        console série et banc de test
-test/test_logique/    46 tests unitaires
+test/test_logique/    48 tests unitaires
 ../simulateur/        SIMULATEUR (PC et navigateur)
   simu.cpp              le cœur + la même API que le firmware (serveur local, ou WebAssembly)
   web/                  construction du simulateur en ligne (construire.py, pont.js)
@@ -404,7 +405,7 @@ Vérifié au simulateur en 375 × 667 px (petit téléphone) : les cinq premiers
 
 **Accueil de première configuration (v0.7.7, idée de conception).** Carte « Bienvenue ! Le réveil est installé. » au-dessus des onglets, en deux étapes : (1) « Faire le tutoriel » ouvre l'onglet Enfant ; (2) mettre la page sur l'écran d'accueil du téléphone, avec la marche à suivre selon le navigateur (iPhone : Safari, Partager, « Sur l'écran d'accueil » ; Android : Chrome, ⋮, « Ajouter à l'écran d'accueil » ; autre : favoris), l'adresse conseillée `http://<nom>.local` et l'IP, et le conseil de réserver l'adresse dans la box si `.local` ne s'ouvre pas. Affichée seulement quand la page est ouverte depuis le Wi-Fi de la maison (`wifi.connecte` et adresse de la page différente de `wifi.ap_ip`, 192.168.4.1), jamais depuis le point d'accès dont l'adresse ne servirait plus. Mémorisée par téléphone : « Plus tard » (`sessionStorage`, revient à la prochaine visite), « C'est fait, ne plus afficher » (`localStorage`). Bouton « Revoir l'accueil » dans l'onglet Plus. Rien ne change sur le réveil. **Icône et manifeste** : `/icone.png` (192 × 192, « 07:00 » ambre et une frise, 583 octets, générée par `scripts/icone.py` dans `src/icone.h`) et `/manifest.json` (nom court « WakeBar », `display: standalone`), servis par la carte et par le simulateur.
 
-**Mise à jour OTA** : onglet « Plus », « Mise à jour du logiciel », envoyer `firmware.bin` (compilé : `firmware/.pio/build/wakebar/firmware.bin` ; ou `site/flasheur/wakebar-clock-0.8.0-ota.bin`). Première installation sans outil : le flasheur en ligne (`README.md`).
+**Mise à jour OTA** : onglet « Plus », « Mise à jour du logiciel », envoyer `firmware.bin` (compilé : `firmware/.pio/build/wakebar/firmware.bin` ; ou `site/flasheur/wakebar-clock-0.9.0-ota.bin`). Première installation sans outil : le flasheur en ligne (`README.md`).
 
 **Démonstration** : fait défiler la prochaine nuit en accéléré (× 300 ou × 900), ou depuis la v0.8.0 la journée de demain (× 600), pour montrer la frise à l'enfant ou régler les niveaux.
 
@@ -415,9 +416,31 @@ Sécurité (v0.8.0, choix de conception du 2026-12-07) :
 
 API : `GET /api/etat`, `GET` et `POST /api/reglages`, `POST /api/wifi`, `GET /api/scan`, `POST /api/grasse-matinee`, `POST /api/apercu` (`mode`, `jeu` facultatif), `POST /api/action` (`nom` = `tap`, `demo` avec `vitesse`, `redemarrer`, `usine`, ou depuis la v0.7.9 `tout` avec `niveau` 0 à 100 : essai d'écrêtage, toutes les LED en blanc 5 s, réponse au bout de 5 s avec dix mesures VBUS, courant de lumière estimé, facteur d'écrêtage, plafond, et depuis la v0.7.10 `vbus_min` ; le plafond adaptatif tourne pendant l'essai sauf avec `fige=1` (ancien comportement) ; sert à l'essai sur chargeur, sans câble vers le PC ; depuis la v0.7.10 `bloquer` : bloque la boucle exprès pour essayer le chien de garde, la carte redémarre au bout de 15 s), `POST /maj`. `/api/etat` donne aussi `demarrage` (cause du dernier démarrage) et, depuis la v0.7.10, `blocage` (étape où la boucle était restée, après un redémarrage par chien de garde ou plantage ; vide sinon).
 
-Mise à jour OTA en ligne de commande (essayée le 2026-11-27) : `curl -F "firmware=@.pio/build/wakebar/firmware.bin" http://wakebar.local/maj`. Réponse « ok », redémarrage une seconde plus tard. Avec un mot de passe (v0.8.0) : ajouter `-H "X-Mdp: <mot de passe>"`.
+Mise à jour OTA en ligne de commande (essayée le 2026-11-27) : `curl -F "firmware=@.pio/build/wakebar/firmware.bin" http://wakebar.local/maj`. Réponse « ok », « donE » sur le réveil, redémarrage 2,5 s plus tard. Avec un mot de passe (v0.8.0) : ajouter `-H "X-Mdp: <mot de passe>"`.
 
 ---
+
+### Home Assistant par MQTT (v0.9.0)
+
+Option **désactivée par défaut**, réglée dans l'onglet « Plus », section « Home Assistant (MQTT) » : case « Envoyer à Home Assistant », serveur (IP ou nom), port (1883), identifiant et mot de passe (jamais renvoyé par l'API). Clés de `POST /api/reglages` : `mqtt` (0 / 1), `mqtt_hote`, `mqtt_port`, `mqtt_util`, `mqtt_mdp` ; NVS : mêmes noms. `GET /api/etat` donne `"mqtt"` : `desactive`, `sans serveur`, `attente wifi`, `connexion` ou `connecte` (aussi dans la commande `etat` de la console).
+
+Code : `firmware/src/mqtt.cpp`, client **esp-mqtt** de l'ESP-IDF, qui tourne dans sa propre tâche (connexion, reconnexion toutes les 15 s, envois). La boucle principale (`mqtt_boucle()`, étape de trace « MQTT ») ne fait que déposer des messages (`esp_mqtt_client_enqueue`) ; un changement de réglage ou du nom arrête et relance le client (arrêt mesuré < 0,5 s, délai réseau borné à 3 s).
+
+Sujets :
+
+| Sujet | Contenu |
+|---|---|
+| `wakebar/<nom>/dispo` | `online` / `offline`, retenu ; `offline` est aussi le testament (perte du réveil) |
+| `wakebar/<nom>/etat` | `{"lux":3.2,"ambiance":"sombre","phase":"Dodo","rssi":-61}`, retenu ; `lux` vaut `null` sans capteur |
+| `homeassistant/sensor/<id>/<capteur>/config` | découverte, retenue ; `<id>` = `wakebar_<MAC>`, stable si le nom change |
+
+Capteurs annoncés (appareil nommé `<nom>`, modèle « WakeBar Clock », version, lien vers la page) : **Luminosité** (lx, `illuminance`), **Ambiance** (`sombre` / `éclairée`, mêmes mots et même seuil que la page : seuil jour / nuit, hystérésis, 3 s de confirmation), **Phase** (`Dodo`, `Peut se réveiller`, `Peut se lever`, `Journée`, `Sieste`), **Signal Wi-Fi** (dBm, diagnostic). L'état est publié tout de suite quand l'ambiance ou la phase change, toutes les 2 s au plus si le lux varie d'au moins 0,5 lx et 15 %, et au moins une fois par minute.
+
+Pas encore de commande depuis Home Assistant : le planning, l'heure et le passage au vert restent calculés par le réveil, qui fonctionne de la même façon sans serveur.
+
+### Mise à jour visible (v0.9.0)
+
+Pendant une mise à jour OTA (`POST /maj`), le réveil montre « UPdt » en magenta, une frise qui se remplit de magenta selon l'avancement (rapporté à la taille de la requête), le reste en violet sombre avec une comète blanche en aller-retour, et un chenillard blanc sur les lettres des jours, au moins à la luminosité « tapotement ». Fin : « donE » et frise verte, puis redémarrage 2,5 s après ; échec : « Err » et frise rouge clignotante 4 s. La réception OTA bloque la boucle principale pendant tout l'envoi : c'est elle qui rend l'image (`appli_majProgres()`, au plus 50 fois par seconde) et nourrit le chien de garde. Sans nouvelle depuis 10 s (envoi coupé), l'affichage habituel revient. Cœur : `Coeur::miseAJour()`, `finMiseAJour()` ; scène : `composerMaj()`. Le simulateur montre l'animation (bouton « Mise à jour (animation) », ou un envoi sur `/maj`) sans rien installer.
 
 ### Seuils de visibilité (v0.6.3)
 

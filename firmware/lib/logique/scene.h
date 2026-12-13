@@ -144,6 +144,12 @@ struct EntreeScene {
     // Message sur les chiffres (v0.7.3) : remplace l'heure, deux-points éteints.
     bool message = false;
     uint8_t masquesMessage[4] = {0, 0, 0, 0};  // segments de chaque chiffre, bit 0 = A
+    // Mise à jour du logiciel (v0.9.0, choix de conception) : remplace tout l'affichage, au moins à la
+    // luminosité « tapotement », de jour comme de nuit. majAvance de 0 à 1 ; majFin : 0 en cours,
+    // 1 réussie (« donE », frise verte), 2 échec (« Err », frise rouge clignotante).
+    bool maj = false;
+    float majAvance = 0.0f;
+    int majFin = 0;
 };
 
 class Scene {
@@ -168,6 +174,7 @@ public:
 
 private:
     void composer(const EntreeScene& e, const ParamScene& p, float cible[NB_LEDS][3]);
+    void composerMaj(const EntreeScene& e, float cible[NB_LEDS][3], float nd, float nf, float nj) const;
 
     float sortie_[NB_LEDS][3];
     float contenuFrise_[NB_FRISE][3];  // dernier contenu de la frise, gardé pendant son extinction

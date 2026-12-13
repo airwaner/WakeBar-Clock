@@ -77,5 +77,8 @@ constexpr uint8_t LETTRE_A = 0x77;  // A B C E F G
 constexpr uint8_t LETTRE_S = 0x6D;  // comme le 5
 constexpr uint8_t LETTRE_r = 0x50;  // E G
 constexpr uint8_t LETTRE_t = 0x78;  // D E F G
+// v0.9.0 : « UPdt » (mise à jour en cours), « donE », « Err ».
+constexpr uint8_t LETTRE_U = 0x3E;  // B C D E F
+constexpr uint8_t LETTRE_d = 0x5E;  // B C D E G
 
 }  // namespace wb

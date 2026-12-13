@@ -51,7 +51,12 @@ bool appli_etalonnageActif();
 // Seuils essayés à chaud, jusqu'au prochain redémarrage (non enregistrés). < 0 : inchangé.
 void appli_seuils(int chiffres, int frise, int jours);
 void appli_lireSeuils(uint16_t& chiffres, uint16_t& frise, uint16_t& jours);
-void appli_suspendreRendu(bool suspendu);  // le banc de test prend la main sur les LED
+void appli_suspendreRendu(bool suspendu);
+// Mise à jour du logiciel (v0.9.0) : appelées par la réception OTA (reseau.cpp), qui bloque la
+// boucle principale pendant tout l'envoi. majProgres() met l'affichage « UPdt » à jour, le rend
+// (au plus 50 fois par seconde) et nourrit le chien de garde ; majFin() : « donE » ou « Err ».
+void appli_majProgres(float avance);
+void appli_majFin(bool reussie);  // le banc de test prend la main sur les LED
 
 // Plafond de courant : mesure VBUS et fait avancer le plafond adaptatif d'un pas (une fois par
 // seconde). Appelée par la boucle principale, et par l'essai d'écrêtage qui la bloque (v0.7.10).
@@ -67,7 +72,7 @@ void appli_nourrirChien();
 // Trace du blocage (v0.7.10) : la boucle note l'étape en cours dans une mémoire qui survit au
 // redémarrage (pas à une coupure). Après un redémarrage par chien de garde ou plantage,
 // appli_traceBlocage() nomme l'étape où la boucle était restée ; sinon chaîne vide.
-enum class Etape : uint8_t { Aucune = 0, Reseau, Console, Taps, Lux, Vbus, Horloge, Vacances, Rendu, Pause, Essai };
+enum class Etape : uint8_t { Aucune = 0, Reseau, Console, Taps, Lux, Vbus, Horloge, Vacances, Rendu, Pause, Essai, Mqtt };
 void appli_trace(Etape e);
 const char* appli_traceBlocage();
 uint32_t appli_toursBoucle();   // tours de loop() depuis le démarrage (journal UDP, v0.7.12)

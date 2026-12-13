@@ -75,7 +75,24 @@ Réseaux mémorisés (jusqu'à 4), ajout d'un réseau, association par **WPS**, 
 - **Seuil de tapotement** (plus bas = plus sensible), à régler une fois le réveil dans son boîtier.
 - **Fuseau horaire** (vide = Europe/Paris) et **nom sur le réseau** (adresse `http://nom.local`, utile avec plusieurs réveils).
 - **Mot de passe des réglages** : un mot de passe seul, sans identifiant, facultatif. Il protège toutes les modifications ; la consultation reste libre. Le téléphone le retient.
-- Redémarrer, réglages d'usine, **mise à jour du logiciel** (fichier `.bin`), état technique.
+- Redémarrer, réglages d'usine, **mise à jour du logiciel** (fichier `.bin`), état technique. Pendant une mise à jour, le réveil affiche « UPdt » et une frise magenta et violette qui se remplit, traversée d'un point blanc ; puis « donE » (frise verte) avant de redémarrer, ou « Err » (frise rouge) en cas d'échec.
+- **Home Assistant (MQTT)**, désactivé par défaut : voir ci-dessous.
+
+## Home Assistant
+
+Le réveil peut envoyer ce que voit son capteur à [Home Assistant](https://www.home-assistant.io/), pour savoir depuis la maison si la lumière est restée allumée dans la chambre. Il faut un serveur MQTT (le module Mosquitto de Home Assistant convient) avec l'intégration MQTT.
+
+1. Onglet **Plus**, section **Home Assistant (MQTT)** : cocher « Envoyer à Home Assistant », indiquer l'adresse IP du serveur (de préférence réservée dans la box ; un nom en `.local` ne convient pas), le port (1883) et, si le serveur en demande, l'identifiant et le mot de passe. L'état de la connexion s'affiche à côté du titre.
+2. Le réveil apparaît tout seul dans Home Assistant (Paramètres, Appareils, MQTT), sous son **nom sur le réseau**, avec quatre capteurs :
+
+| Capteur | Valeurs |
+|---|---|
+| Luminosité | en lux |
+| Ambiance | `sombre` ou `éclairée`, avec le seuil et l'hystérésis réglés dans l'onglet Plus |
+| Phase | Dodo, Peut se réveiller, Peut se lever, Journée, Sieste |
+| Signal Wi-Fi | en dBm (diagnostic) |
+
+Les valeurs arrivent tout de suite quand l'ambiance ou la phase change, et au moins une fois par minute. Si le réveil est débranché, ses capteurs passent en « indisponible ». Le réveil n'a pas besoin de Home Assistant : sans serveur, il fonctionne exactement de la même façon.
 
 ## Mot de passe ou code oublié
 

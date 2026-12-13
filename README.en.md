@@ -2,7 +2,9 @@
 
 **An open-source "okay-to-wake" clock and night light for children.** *([Version française](README.md))*
 
-![WakeBar Clock at night](docs/img/facade-nuit.png)
+![WakeBar Clock in a child's room at night: red bar, the child is asleep](docs/img/photo-nuit.jpg)
+
+### "Can I get up now?" — the bar answers.
 
 Children who cannot read the time yet see **how far along their night is** on a light bar:
 
@@ -11,6 +13,12 @@ Children who cannot read the time yet see **how far along their night is** on a 
 - **green**: you may get up.
 
 A white dot moves along the bar: half a bar means half the night. During the day the bar stays green and moves on towards bedtime, with the optional **nap** shown in its own colour.
+
+| 🔴 Night | 🟡 Okay to wake | 🟢 Okay to get up |
+|---|---|---|
+| ![Night](docs/img/photo-nuit.jpg) | ![Okay to wake](docs/img/photo-reveil.jpg) | ![Okay to get up](docs/img/photo-lever.jpg) |
+
+<sub>Staged scenes: AI-generated illustrations, fictional children. The exact behaviour is shown below by the simulator, which runs the real firmware.</sub>
 
 | Night: red | Okay to wake: yellow | Okay to get up: green | Daytime, with a nap |
 |---|---|---|---|
@@ -21,6 +29,7 @@ The clock also shows the time and the day of the week, adapts its brightness to 
 - **[Online simulator](https://airwaner.github.io/WakeBar-Clock/simulateur/)**: the real firmware, compiled to WebAssembly, running in your browser.
 - **[Browser flasher](https://airwaner.github.io/WakeBar-Clock/flasheur/)**: program a board over USB-C from Chrome or Edge, nothing to install.
 - Settings from any phone on the home Wi-Fi: no app, no account, no cloud.
+- Optional **Home Assistant** integration over MQTT (auto-discovery): room light level, dark / lit, current phase.
 
 ![The PCB, front side](docs/img/T10-face-avant.png)
 

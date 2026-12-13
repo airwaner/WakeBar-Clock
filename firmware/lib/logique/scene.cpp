@@ -202,6 +202,10 @@ void Scene::composer(const EntreeScene& e, const ParamScene& p, float cible[NB_L
     const float niveauJ = etage(niveau_ * p.gainJours, pJ);
     const float niveauF = etage(niveau_ * p.gainFrise, pF);
     const float nd = annonce ? niveauD : niveauD * visDigits_ * pulsation;
+    if (e.maj) {
+        composerMaj(e, cible, niveauD, niveauF, niveauJ);
+        return;
+    }
 
     uint8_t masques[4];
     if (annonce) {
@@ -353,6 +357,61 @@ void Scene::composer(const EntreeScene& e, const ParamScene& p, float cible[NB_L
     }
 }
 
+// Mise à jour du logiciel (v0.9.0, choix de conception : « qu'on ne puisse pas la louper »).
+// Couleurs et mouvement qui n'existent dans aucun état normal : « UPdt » en magenta ; frise
+// remplie de magenta au fil de l'avancement, le reste en violet sombre, une comète blanche qui
+// fait l'aller-retour (1,6 s) ; un chenillard blanc sur les lettres des jours. Fin : « donE » et
+// frise verte, ou « Err » et frise rouge clignotante.
+void Scene::composerMaj(const EntreeScene& e, float cible[NB_LEDS][3], float nd, float nf, float nj) const {
+    static const Rvb MAGENTA = {1.00f, 0.00f, 0.55f};
+    static const Rvb VIOLET = {0.35f * 0.30f, 0.00f, 1.00f * 0.30f};
+    static const Rvb ROUGE = {1.00f, 0.05f, 0.00f};
+    static const Rvb BLANC_PUR = {1.00f, 1.00f, 1.00f};
+    const float t = (float)tAnim_;
+    uint8_t m[4] = {LETTRE_U, LETTRE_P, LETTRE_d, LETTRE_t};
+    Rvb cd = MAGENTA;
+    if (e.majFin == 1) {
+        const uint8_t f[4] = {LETTRE_d, LETTRE_o, LETTRE_n, LETTRE_E};
+        memcpy(m, f, 4);
+        cd = C_LEVER;
+    } else if (e.majFin == 2) {
+        const uint8_t f[4] = {LETTRE_E, LETTRE_r, LETTRE_r, 0};
+        memcpy(m, f, 4);
+        cd = ROUGE;
+    }
+    for (int d = 0; d < 4; d++) {
+        for (int s = 0; s < 7; s++) {
+            if (m[d] & (1 << s)) poser(cible[idxDigit(d) + s], cd, nd);
+        }
+    }
+    if (e.majFin == 1) {
+        for (int i = 0; i < NB_FRISE; i++) poser(cible[IDX_FRISE + i], C_LEVER, nf * FRISE_VERTE);
+        return;
+    }
+    if (e.majFin == 2) {
+        const float k = fmodf(t, 0.5f) < 0.25f ? 1.0f : 0.15f;
+        for (int i = 0; i < NB_FRISE; i++) poser(cible[IDX_FRISE + i], ROUGE, nf * FOND_FRISE * k);
+        return;
+    }
+    poser(cible[idxJour((int)(t * 8.0f) % 7)], BLANC_PUR, nj);
+    float a = e.majAvance;
+    if (!(a > 0.0f)) a = 0.0f;
+    if (a > 1.0f) a = 1.0f;
+    const float plein = a * (float)NB_FRISE;
+    const float ph = fmodf(t / 1.6f, 1.0f);
+    const float x = (ph < 0.5f ? ph * 2.0f : 2.0f - ph * 2.0f) * (float)(NB_FRISE - 1);
+    for (int i = 0; i < NB_FRISE; i++) {
+        float k = plein - (float)i;
+        if (k < 0.0f) k = 0.0f;
+        if (k > 1.0f) k = 1.0f;
+        const Rvb fond = melange(VIOLET, MAGENTA, k);
+        float w = 1.0f - fabsf((float)i - x) / 2.5f;
+        if (w < 0.0f) w = 0.0f;
+        const Rvb f = {fond.r * FOND_FRISE, fond.v * FOND_FRISE, fond.b * FOND_FRISE};
+        poser(cible[IDX_FRISE + i], melange(f, BLANC_PUR, w), nf);
+    }
+}
+
 // Jeu de couleurs et teinte visés : l'aperçu depuis la page web force le jeu et la teinte
 // (jour ou nuit) en cours de réglage, pour que le parent voie la couleur qu'il choisit.
 static void couleurs(const EntreeScene& e, const ParamScene&, int& jeu, float& teinte, bool& vite) {
@@ -371,7 +430,7 @@ static void ambiance(const EntreeScene& e, const ParamScene& p, float& niveau, f
     niveau = e.sombre ? p.lumNuit : jour;
     visD = (e.sombre && !p.nuitDigits) ? 0.0f : 1.0f;
     visF = (e.sombre && !p.nuitFrise) ? 0.0f : 1.0f;
-    if (e.tapActif || e.annonce != Annonce::Aucune) {
+    if (e.tapActif || e.annonce != Annonce::Aucune || e.maj) {
         if (p.lumTap > niveau) niveau = p.lumTap;
         visD = visF = 1.0f;
     }
