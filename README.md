@@ -19,4 +19,4 @@ esptool.py --chip esp32c3 merge_bin -o site/flasheur/wakebar-clock-<version>.bin
   0x10000 firmware/.pio/build/wakebar/firmware.bin
 ```
 
-Copier aussi `firmware.bin` en `wakebar-clock-<version>-ota.bin` (mise à jour depuis la page de réglage), puis mettre à jour la version dans `flasheur/manifest.json` et `flasheur/index.html`.
+Copier aussi `firmware.bin` en `wakebar-clock-<version>-ota.bin` (mise à jour depuis la page de réglage). **On garde toutes les versions** : ajouter `flasheur/manifest-<version>.json` (copie du précédent, version et nom de fichier changés), recopier ce manifeste en `flasheur/manifest.json` (lien des anciennes pages), et ajouter en tête du tableau `VERSIONS` de `flasheur/index.html` une ligne qui dit en une phrase ce qu'apporte la version (la même idée que `CHANGELOG.md`).
