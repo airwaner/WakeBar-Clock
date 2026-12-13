@@ -106,6 +106,10 @@ void reglages_charger() {
         lireChaine(p, km, r.wifi[i].mdp, sizeof(r.wifi[i].mdp));
     }
     r.overrideJour = p.getInt("override", 0);
+    r.typeForceJour = p.getInt("type_fj", 0);
+    r.typeForce = p.getChar("type_f", -1);
+    r.siesteForceJour = p.getInt("sieste_fj", 0);
+    r.siesteForce = p.getChar("sieste_f", -1);
     p.end();
 }
 
@@ -178,6 +182,10 @@ void reglages_enregistrer() {
         p.putString(km, r.wifi[i].mdp);
     }
     p.putInt("override", r.overrideJour);
+    p.putInt("type_fj", r.typeForceJour);
+    p.putChar("type_f", r.typeForce);
+    p.putInt("sieste_fj", r.siesteForceJour);
+    p.putChar("sieste_f", r.siesteForce);
     p.end();
 }
 
@@ -185,6 +193,10 @@ void reglages_enregistrerOverride() {
     Preferences p;
     if (!p.begin(ESPACE, false)) return;
     p.putInt("override", reglages.overrideJour);
+    p.putInt("type_fj", reglages.typeForceJour);
+    p.putChar("type_f", reglages.typeForce);
+    p.putInt("sieste_fj", reglages.siesteForceJour);
+    p.putChar("sieste_f", reglages.siesteForce);
     p.end();
 }
 

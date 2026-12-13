@@ -74,13 +74,19 @@ struct Reglages {
     } wifi[NB_WIFI];
     // Grasse matinée : jour (date locale, jours depuis 1970) du matin décalé, 0 = aucune
     int32_t overrideJour = 0;
+    // Forçages ponctuels (v0.10.0) : type imposé au prochain matin (0 école, 1 sans école) et
+    // sieste imposée ou supprimée aujourd'hui (1 / 0). Jour 0 = aucun ; effacés le lendemain.
+    int32_t typeForceJour = 0;
+    int8_t typeForce = -1;
+    int32_t siesteForceJour = 0;
+    int8_t siesteForce = -1;
 };
 
 extern Reglages reglages;
 
 void reglages_charger();
 void reglages_enregistrer();
-void reglages_enregistrerOverride();  // n'écrit que overrideJour
+void reglages_enregistrerOverride();  // n'écrit que overrideJour et les forçages ponctuels
 void reglages_effacer();              // retour aux valeurs d'usine, Wi-Fi compris
 
 // Remises à zéro par débranchements rapides (v0.8.0) : compteur en NVS des mises sous tension

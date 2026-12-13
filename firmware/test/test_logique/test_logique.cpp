@@ -905,6 +905,81 @@ static Temps tempsA(int32_t jour, int h, int m, int sec = 0) {
     return t;
 }
 
+// v0.10.0 : type de journée imposé au prochain matin.
+static void test_forcer_type() {
+    Coeur c;
+    const int32_t dim = joursDepuisCivil(2026, 11, 15), lun = dim + 1;
+    const Temps soir = tempsA(dim, 21, 0);
+    TEST_ASSERT_EQUAL(lun, c.prochainMatin(soir));
+    TEST_ASSERT_EQUAL(6 * 3600 + 45 * 60, (int)(c.nuitPour(lun).reveil - (int64_t)lun * 86400));
+    TEST_ASSERT_TRUE(c.forcerTypeProchainMatin(1, soir));
+    TEST_ASSERT_FALSE(c.forcerTypeProchainMatin(1, soir));  // déjà fait
+    TEST_ASSERT_EQUAL(1, c.typeForceProchainMatin(soir));
+    TEST_ASSERT_EQUAL(1, c.typeJournee(lun));
+    TEST_ASSERT_EQUAL(7 * 3600 + 30 * 60, (int)(c.nuitPour(lun).reveil - (int64_t)lun * 86400));  // horaires « sans école »
+    // le lundi à 7:00, c'est toujours la nuit (dodo) au lieu du jaune
+    uint16_t out[NB_CANAUX];
+    c.rendre(1000, 0.02f, tempsA(lun, 7, 0), out);
+    TEST_ASSERT_EQUAL((int)Phase::Dodo, (int)c.phase);
+    TEST_ASSERT_TRUE(c.sansEcole);
+    TEST_ASSERT_TRUE(c.forcerTypeProchainMatin(-1, soir));  // retour à l'automatique
+    TEST_ASSERT_EQUAL(-1, c.typeForceProchainMatin(soir));
+    TEST_ASSERT_EQUAL(0, c.typeJournee(lun));
+    // un samedi forcé en « école » ; effacé le lendemain
+    const int32_t sam = dim + 6;
+    TEST_ASSERT_TRUE(c.forcerTypeProchainMatin(0, tempsA(sam - 1, 22, 0)));
+    TEST_ASSERT_EQUAL(0, c.typeJournee(sam));
+    TEST_ASSERT_FALSE(c.expirerForcages(tempsA(sam, 23, 0)));
+    TEST_ASSERT_TRUE(c.expirerForcages(tempsA(sam + 1, 0, 5)));
+    TEST_ASSERT_EQUAL(1, c.typeJournee(sam));
+}
+
+static void test_forcer_sieste() {
+    Coeur c;
+    const int32_t lun = joursDepuisCivil(2026, 11, 16);
+    const Temps matin = tempsA(lun, 10, 0);
+    TEST_ASSERT_FALSE(c.siesteAujourdhui(matin));  // aucune sieste par défaut
+    TEST_ASSERT_TRUE(c.forcerSiesteAujourdhui(1, matin));
+    TEST_ASSERT_TRUE(c.siesteAujourdhui(matin));
+    TEST_ASSERT_EQUAL(1, c.siesteForceAujourdhui(matin));
+    TEST_ASSERT_FALSE(c.siesteAujourdhui(tempsA(lun + 1, 10, 0)));  // le lendemain : selon le planning
+    c.config.siesteJours = 1;  // sieste les jours d'école
+    TEST_ASSERT_TRUE(c.forcerSiesteAujourdhui(0, matin));
+    TEST_ASSERT_FALSE(c.siesteAujourdhui(matin));  // supprimée aujourd'hui
+    TEST_ASSERT_TRUE(c.forcerSiesteAujourdhui(-1, matin));
+    TEST_ASSERT_TRUE(c.siesteAujourdhui(matin));   // de nouveau selon le planning
+    TEST_ASSERT_EQUAL(-1, c.siesteForceAujourdhui(matin));
+    // interrupteur : « non » force, « oui » (= planning) revient à l'automatique
+    TEST_ASSERT_TRUE(c.reglerSiesteAujourdhui(false, matin));
+    TEST_ASSERT_EQUAL(0, c.siesteForceAujourdhui(matin));
+    TEST_ASSERT_TRUE(c.reglerSiesteAujourdhui(true, matin));
+    TEST_ASSERT_EQUAL(-1, c.siesteForceAujourdhui(matin));
+    TEST_ASSERT_FALSE(c.reglerSiesteAujourdhui(true, matin));
+    c.forcerSiesteAujourdhui(0, matin);
+    TEST_ASSERT_TRUE(c.expirerForcages(tempsA(lun + 1, 0, 1)));
+    TEST_ASSERT_EQUAL(0, c.siesteForceJour);
+}
+
+static void test_grasse_matinee_silencieuse() {
+    Coeur c;
+    const int32_t dim = joursDepuisCivil(2026, 11, 15), lun = dim + 1;
+    const Temps soir = tempsA(dim, 21, 0);
+    TEST_ASSERT_TRUE(c.reglerGrasseMatinee(true, soir, 1000));
+    TEST_ASSERT_FALSE(c.reglerGrasseMatinee(true, soir, 1000));
+    TEST_ASSERT_TRUE(c.grasseMatineeProchainMatin(soir));
+    TEST_ASSERT_EQUAL(8 * 3600 + 15 * 60, (int)(c.nuitPour(lun).lever - (int64_t)lun * 86400));
+    // pas d'annonce : rien ne s'allume dans la nuit (niveau de nuit, pas celui du tapotement)
+    uint16_t out[NB_CANAUX];
+    c.lumiere(0, true, 0.0f);  // chambre noire
+    c.rendre(1000, 0.02f, soir, out);
+    c.config.scene.lumNuit = 0.0f;
+    c.config.scene.nuitDigits = c.config.scene.nuitFrise = false;
+    for (int k = 0; k < 400; k++) c.rendre(1020 + 20 * k, 0.02f, soir, out);
+    TEST_ASSERT_FALSE(allumee(c.scene, idxDigit(1)) && allumee(c.scene, IDX_FRISE + 5));
+    TEST_ASSERT_TRUE(c.reglerGrasseMatinee(false, soir, 9000));
+    TEST_ASSERT_FALSE(c.grasseMatineeProchainMatin(soir));
+}
+
 static void test_frise_jour_position() {
     ParamFrise p;
     TEST_ASSERT_EQUAL_FLOAT(0.0f, positionJour(1000, 2000, 900, p));
@@ -1133,6 +1208,9 @@ int main(int, char**) {
     RUN_TEST(test_scene_degrade);
     RUN_TEST(test_scene_fondu);
     RUN_TEST(test_scene_annonce);
+    RUN_TEST(test_forcer_type);
+    RUN_TEST(test_forcer_sieste);
+    RUN_TEST(test_grasse_matinee_silencieuse);
     RUN_TEST(test_scene_maj);
     RUN_TEST(test_coeur_maj);
     RUN_TEST(test_gamma);

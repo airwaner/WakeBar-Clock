@@ -42,13 +42,26 @@ static Temps tempsDe(const Instant& i) {
     return t;
 }
 
+// Grasse matinée et forçages ponctuels (v0.10.0) : enregistrés ensemble, à part des réglages.
 static void enregistrerGrasseMatinee() {
     reglages.overrideJour = coeur.grasseMatineeJour;
+    reglages.typeForceJour = coeur.typeForceJour;
+    reglages.typeForce = (int8_t)coeur.typeForce;
+    reglages.siesteForceJour = coeur.siesteForceJour;
+    reglages.siesteForce = (int8_t)coeur.siesteForce;
     reglages_enregistrerOverride();
 }
 
-// Recopie l'état du cœur pour la page web et la console.
-static void publierEtat() {
+// Recopie l'état du cœur pour la page web, la console et MQTT.
+static void publierEtat(const Temps& t) {
+    etat.grasseMatineeProchain = coeur.grasseMatineeProchainMatin(t);
+    etat.typeForce = coeur.typeForceProchainMatin(t);
+    {
+        const int32_t j = coeur.prochainMatin(t);
+        etat.typeProchain = j ? coeur.typeJournee(j) : 0;
+    }
+    etat.siesteForce = coeur.siesteForceAujourdhui(t);
+    etat.siesteAujourdhui = coeur.siesteAujourdhui(t);
     etat.lux = coeur.lux;
     etat.sombre = coeur.sombre;
     etat.teinte = coeur.teinte;
@@ -69,6 +82,30 @@ static void publierEtat() {
 
 bool appli_basculerGrasseMatinee(bool geste) {
     if (!coeur.basculerGrasseMatinee(geste, tempsDe(horloge_instant()), millis())) return false;
+    enregistrerGrasseMatinee();
+    return true;
+}
+
+bool appli_grasseMatinee(bool active) {
+    if (!coeur.reglerGrasseMatinee(active, tempsDe(horloge_instant()), millis())) return false;
+    enregistrerGrasseMatinee();
+    return true;
+}
+
+bool appli_typeProchainMatin(int type) {
+    if (!coeur.forcerTypeProchainMatin(type, tempsDe(horloge_instant()))) return false;
+    enregistrerGrasseMatinee();
+    return true;
+}
+
+bool appli_siesteAujourdhui(int sieste) {
+    if (!coeur.forcerSiesteAujourdhui(sieste, tempsDe(horloge_instant()))) return false;
+    enregistrerGrasseMatinee();
+    return true;
+}
+
+bool appli_siesteVoulue(bool sieste) {
+    if (!coeur.reglerSiesteAujourdhui(sieste, tempsDe(horloge_instant()))) return false;
     enregistrerGrasseMatinee();
     return true;
 }
@@ -184,6 +221,10 @@ void appli_reglagesModifies() {
     c.hystLux = reglages.hystLuxDix / 10.0f;
     c.vacancesAuto = reglages.vacancesAuto;
     coeur.grasseMatineeJour = reglages.overrideJour;
+    coeur.typeForceJour = reglages.typeForceJour;
+    coeur.typeForce = reglages.typeForce;
+    coeur.siesteForceJour = reglages.siesteForceJour;
+    coeur.siesteForce = reglages.siesteForce;
     horloge_appliquerFuseau();
     if (etat.accOk) acc_init(reglages.seuilTap);
 }
@@ -277,7 +318,12 @@ static void chaqueSeconde() {
     horloge_boucle();
     appli_trace(Etape::Vacances);
     vacances_boucle();
-    if (!horloge_simulee() && coeur.expirerGrasseMatinee(tempsDe(horloge_instant()))) enregistrerGrasseMatinee();
+    if (!horloge_simulee()) {
+        const Temps t = tempsDe(horloge_instant());
+        const bool a = coeur.expirerGrasseMatinee(t);
+        const bool b = coeur.expirerForcages(t);
+        if (a || b) enregistrerGrasseMatinee();
+    }
 }
 
 static void rendre(uint32_t ms, float dt) {
@@ -285,8 +331,9 @@ static void rendre(uint32_t ms, float dt) {
     // « ConF » sur les chiffres : le réveil attend sa configuration (v0.7.3).
     coeur.attenteConfig = reseau_pointAcces() && (reglages_nbWifi() == 0 || !horloge_validee());
     coeur.pointAcces = reseau_pointAcces();
-    coeur.rendre(ms, dt, tempsDe(horloge_instant()), consignes);
-    publierEtat();
+    const Temps t = tempsDe(horloge_instant());
+    coeur.rendre(ms, dt, t, consignes);
+    publierEtat(t);
     if (etal.actif && (int32_t)(ms - etal.debutMs) >= (int32_t)DUREE_ETAL_MS) etal = {};
     if (etal.actif) consignesEtalonnage(consignes);
     if (!renduSuspendu) leds_ecrire(consignes);  // l'écrêtage de courant est appliqué là

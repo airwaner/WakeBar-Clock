@@ -254,6 +254,13 @@ static String jsonEtat() {
          "\",\"lever\":\"" + hhmmAbsolu(etat.nuit.lever) + "\"}";
     j += String(",\"grasse_matinee\":") + cleBool(etat.grasseMatinee);
     j += String(",\"sieste\":") + cleBool(etat.enSieste);
+    {  // forçages ponctuels (v0.10.0)
+        static const char* const TYPES[3] = {"ecole", "sans", "vacances"};
+        j += String(",\"prochain\":{\"force\":\"") + (etat.typeForce < 0 ? "auto" : TYPES[etat.typeForce]) + "\",\"type\":\"" +
+             TYPES[etat.typeProchain % 3] + "\",\"grasse_matinee\":" + cleBool(etat.grasseMatineeProchain) + "}";
+        j += String(",\"sieste_auj\":{\"force\":\"") + (etat.siesteForce < 0 ? "auto" : etat.siesteForce ? "oui" : "non") +
+             "\",\"prevue\":" + cleBool(etat.siesteAujourdhui) + "}";
+    }
     j += String(",\"tuto\":{\"etape\":") + etat.tutoEtape + ",\"gestes\":" + etat.tutoGestes + "}";
     j += String(",\"lux\":") + String(etat.lux, 1);
     j += String(",\"lux_ok\":") + cleBool(etat.luxOk);
@@ -608,6 +615,23 @@ static void surGrasseMatinee() {
     repondreJson(String("{\"ok\":") + cleBool(appli_basculerGrasseMatinee(false)) + "}");
 }
 
+// Forçages ponctuels (v0.10.0) : prochain=auto|ecole|sans (type du prochain matin),
+// sieste=auto|oui|non (sieste d'aujourd'hui). Sans retour visuel sur le réveil.
+static void surForcer() {
+    if (!autorise()) return;
+    bool ok = true;
+    if (serveur.hasArg("prochain")) {
+        const String v = serveur.arg("prochain");
+        appli_typeProchainMatin(v == "ecole" ? 0 : v == "sans" ? 1 : -1);
+    }
+    if (serveur.hasArg("sieste")) {
+        const String v = serveur.arg("sieste");
+        appli_siesteAujourdhui(v == "oui" ? 1 : v == "non" ? 0 : -1);
+    }
+    if (!horloge_instant().connue) ok = false;
+    repondreJson(String("{\"ok\":") + cleBool(ok) + "}");
+}
+
 static void surApercu() {
     if (!autorise()) return;
     const String m = serveur.arg("mode");
@@ -754,6 +778,7 @@ void reseau_init() {
     serveur.on("/api/scan", HTTP_GET, surScan);
     serveur.on("/api/grasse-matinee", HTTP_POST, surGrasseMatinee);
     serveur.on("/api/apercu", HTTP_POST, surApercu);
+    serveur.on("/api/forcer", HTTP_POST, surForcer);
     serveur.on("/api/action", HTTP_POST, surAction);
     serveur.on("/api/tuto", HTTP_POST, surTuto);
     serveur.on("/api/heure", HTTP_POST, surHeure);

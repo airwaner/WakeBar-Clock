@@ -20,7 +20,8 @@ static inline uint32_t ecoule(uint32_t ms, uint32_t debut) {
 
 Profil Coeur::profilPour(int32_t jour, int* type) const {
     int t = 0;
-    if (!estJourEcole(jourSemaine(jour), config.joursEcole)) t = 1;
+    if (typeForceJour != 0 && typeForceJour == jour && typeForce >= 0) t = typeForce;
+    else if (!estJourEcole(jourSemaine(jour), config.joursEcole)) t = 1;
     else if (config.vacancesAuto && enVacances && enVacances(jour)) t = 2;
     if (type) *type = t;
     return t == 0 ? config.semaine : config.weekend;
@@ -32,6 +33,7 @@ Nuit Coeur::nuitPour(int32_t jour) const {
 }
 
 int Coeur::typeJournee(int32_t jour) const {
+    if (typeForceJour != 0 && typeForceJour == jour && typeForce >= 0) return typeForce;
     if (enVacances && enVacances(jour)) return 2;
     return estJourEcole(jourSemaine(jour), config.joursEcole) ? 0 : 1;
 }
@@ -41,7 +43,9 @@ Journee Coeur::journeePour(int32_t jourMatin) const {
     j.debut = nuitPour(jourMatin).lever + (int64_t)config.dureeVertMin * 60;
     j.fin = nuitPour(jourMatin + 1).coucher;
     if (!j.valide()) return j;
-    if ((config.siesteJours >> typeJournee(jourMatin)) & 1) {
+    bool prevue = (config.siesteJours >> typeJournee(jourMatin)) & 1;
+    if (siesteForceJour != 0 && siesteForceJour == jourMatin && siesteForce >= 0) prevue = siesteForce == 1;
+    if (prevue) {
         int64_t d = (int64_t)jourMatin * 86400 + (int64_t)config.siesteDebutMin * 60;
         int64_t f = d + (int64_t)config.siesteDureeMin * 60;
         // Gardée dans la journée : une sieste qui déborde est rognée, une sieste hors journée n'existe pas.
@@ -193,7 +197,7 @@ void Coeur::appliquerTuto(EntreeScene& e, const Temps& t, float s) const {
     }
 }
 
-bool Coeur::basculerGrasseMatinee(bool geste, const Temps& t, uint32_t ms) {
+bool Coeur::basculerGrasseMatinee(bool geste, const Temps& t, uint32_t ms, bool annonce) {
     if (!t.connue) return false;
     const int64_t maintenant = t.absolu();
     int32_t cible = 0;
@@ -209,6 +213,7 @@ bool Coeur::basculerGrasseMatinee(bool geste, const Temps& t, uint32_t ms) {
 
     const bool active = grasseMatineeJour != cible;
     grasseMatineeJour = active ? cible : 0;
+    if (!annonce) return true;
 
     // Retour visuel : l'heure de lever qui en résulte, en vert, et un balayage de la frise.
     const Nuit n = nuitPour(cible);
@@ -218,6 +223,83 @@ bool Coeur::basculerGrasseMatinee(bool geste, const Temps& t, uint32_t ms) {
     annonce_ = active ? Annonce::Active : Annonce::Annule;
     annonceDebut_ = ms;
     return true;
+}
+
+// ---------- Forçages ponctuels (v0.10.0) ----------
+
+int32_t Coeur::prochainMatin(const Temps& t) const {
+    if (!t.connue) return 0;
+    const int64_t maintenant = t.absolu();
+    for (int32_t j = t.jour; j <= t.jour + 1; j++) {
+        if (maintenant < nuitPour(j).lever) return j;
+    }
+    return t.jour + 2;  // n'arrive pas : le lever de demain est toujours après maintenant
+}
+
+bool Coeur::grasseMatineeProchainMatin(const Temps& t) const {
+    const int32_t j = prochainMatin(t);
+    return j != 0 && grasseMatineeJour == j;
+}
+
+bool Coeur::reglerGrasseMatinee(bool active, const Temps& t, uint32_t ms) {
+    if (!t.connue || grasseMatineeProchainMatin(t) == active) return false;
+    return basculerGrasseMatinee(false, t, ms, false);
+}
+
+bool Coeur::forcerTypeProchainMatin(int type, const Temps& t) {
+    const int32_t j = prochainMatin(t);
+    if (j == 0) return false;
+    if (type < 0 || type > 1) {  // automatique
+        if (typeForceJour != j) return false;
+        typeForceJour = 0, typeForce = -1;
+        return true;
+    }
+    if (typeForceJour == j && typeForce == type) return false;
+    typeForceJour = j, typeForce = type;
+    return true;
+}
+
+int Coeur::typeForceProchainMatin(const Temps& t) const {
+    const int32_t j = prochainMatin(t);
+    return (j != 0 && typeForceJour == j) ? typeForce : -1;
+}
+
+bool Coeur::forcerSiesteAujourdhui(int force, const Temps& t) {
+    if (!t.connue) return false;
+    if (force < 0 || force > 1) {  // selon le planning
+        if (siesteForceJour != t.jour) return false;
+        siesteForceJour = 0, siesteForce = -1;
+        return true;
+    }
+    if (siesteForceJour == t.jour && siesteForce == force) return false;
+    siesteForceJour = t.jour, siesteForce = force;
+    return true;
+}
+
+int Coeur::siesteForceAujourdhui(const Temps& t) const {
+    return (t.connue && siesteForceJour == t.jour) ? siesteForce : -1;
+}
+
+bool Coeur::siesteAujourdhui(const Temps& t) const {
+    return t.connue && journeePour(t.jour).sieste();
+}
+
+bool Coeur::reglerSiesteAujourdhui(bool voulue, const Temps& t) {
+    if (!t.connue) return false;
+    const int32_t j0 = siesteForceJour;
+    const int f0 = siesteForce;
+    siesteForceJour = 0, siesteForce = -1;
+    const bool planning = siesteAujourdhui(t);
+    if (planning != voulue) siesteForceJour = t.jour, siesteForce = voulue ? 1 : 0;
+    return siesteForceJour != j0 || siesteForce != f0;
+}
+
+bool Coeur::expirerForcages(const Temps& t) {
+    if (!t.validee) return false;
+    bool change = false;
+    if (typeForceJour != 0 && t.jour > typeForceJour) typeForceJour = 0, typeForce = -1, change = true;
+    if (siesteForceJour != 0 && t.jour > siesteForceJour) siesteForceJour = 0, siesteForce = -1, change = true;
+    return change;
 }
 
 bool Coeur::expirerGrasseMatinee(const Temps& t) {
@@ -318,6 +400,10 @@ void Coeur::rendre(uint32_t ms, float dt, const Temps& t, uint16_t consignes[NB_
         // vacances sont lues dans le calendrier même si elles ne changent pas les horaires.
         vacances = enVacances && enVacances(t.jour);
         sansEcole = vacances || !estJourEcole(jourSemaine(t.jour), config.joursEcole);
+        if (typeForceJour != 0 && typeForceJour == t.jour && typeForce >= 0) {  // type imposé (v0.10.0)
+            sansEcole = typeForce == 1;
+            if (typeForce == 0) vacances = false;
+        }
         grasseMatinee = grasseMatineeJour != 0 && grasseMatineeJour == jourMatin;
         e.maintenant = maintenant;
     }

@@ -32,6 +32,7 @@ Dans le noir, tout est très doux ; dans une pièce éclairée, l'affichage est 
 - **Vacances** : cochez pour que les vacances scolaires suivent les horaires « sans école », et choisissez la **zone** (A, B ou C). Le calendrier officiel est lu sur Internet une fois par jour.
 - **Sieste** : cochez les types de journée où elle a lieu (école, sans école, vacances), son heure et sa durée (par défaut 13:30, 90 min). Elle s'affiche en orange sur la barre de jour ; les chiffres prennent la même couleur pendant la sieste.
 - **Grasse matinée : +1 h** : décale « peut se réveiller » et « peut se lever » d'une heure, pour une seule nuit. Même effet qu'un **triple tapotement** sur le réveil (accepté de 3 h avant le coucher jusqu'au réveil ; un second triple tapotement annule). Le réveil confirme en affichant en vert la nouvelle heure de lever.
+- **Exceptions** : pour un pont, une journée sans classe ou un enfant malade. **Prochain matin** impose « jour d'école » ou « sans école » à la nuit qui vient (coucher de ce soir compris) ; **Sieste aujourd'hui** impose ou supprime la sieste du jour. Ces exceptions s'effacent d'elles-mêmes le lendemain et n'allument rien sur le réveil.
 
 <br clear="right">
 
@@ -91,6 +92,16 @@ Le réveil peut envoyer ce que voit son capteur à [Home Assistant](https://www.
 | Ambiance | `sombre` ou `éclairée`, avec le seuil et l'hystérésis réglés dans l'onglet Plus |
 | Phase | Dodo, Peut se réveiller, Peut se lever, Journée, Sieste |
 | Signal Wi-Fi | en dBm (diagnostic) |
+
+Et trois commandes (v0.10.0), les mêmes que les exceptions de l'onglet Rythme, sans rien allumer sur le réveil :
+
+| Commande | Effet |
+|---|---|
+| Grasse matinée demain (interrupteur) | lever une heure plus tard le prochain matin |
+| Type de journée demain (liste) | Automatique, École ou Sans école pour la nuit qui vient |
+| Sieste aujourd'hui (interrupteur) | impose ou supprime la sieste du jour |
+
+Elles se prêtent aux automatisations (jour férié, agenda familial…). Le mot de passe de la page ne s'applique pas ici : protégez le serveur MQTT par un identifiant.
 
 Les valeurs arrivent tout de suite quand l'ambiance ou la phase change, et au moins une fois par minute. Si le réveil est débranché, ses capteurs passent en « indisponible ». Le réveil n'a pas besoin de Home Assistant : sans serveur, il fonctionne exactement de la même façon.
 

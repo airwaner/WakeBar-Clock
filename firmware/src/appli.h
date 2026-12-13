@@ -24,6 +24,12 @@ struct EtatAppli {
     int profil = 0;  // 0 = semaine, 1 = week-end, 2 = vacances
     bool grasseMatinee = false;  // la nuit ci-dessus est décalée d'une heure
     bool enSieste = false;       // pendant la sieste (v0.8.0)
+    // Forçages ponctuels (v0.10.0)
+    bool grasseMatineeProchain = false;  // grasse matinée prévue au prochain matin
+    int typeForce = -1;          // type imposé au prochain matin : -1 auto, 0 école, 1 sans école
+    int typeProchain = 0;        // type effectif du prochain matin : 0 école, 1 sans école, 2 vacances
+    int siesteForce = -1;        // sieste d'aujourd'hui : -1 selon le planning, 0 non, 1 oui
+    bool siesteAujourdhui = false;  // une sieste a lieu aujourd'hui
     // Tutoriel parent / enfant
     int tutoEtape = 0;           // 0 = inactif
     uint32_t tutoGestes = 0;     // doubles tapotements depuis le début de l'étape
@@ -35,6 +41,13 @@ extern EtatAppli etat;
 // 3 h avant le coucher jusqu'à « peut se réveiller ». Renvoie faux si rien n'a changé.
 bool appli_basculerGrasseMatinee(bool geste);
 
+// Forçages ponctuels (v0.10.0) : sans retour visuel sur le réveil. Renvoient faux si l'heure
+// est inconnue ou si rien n'a changé. type : -1 auto, 0 école, 1 sans école ;
+// sieste : -1 selon le planning, 0 non, 1 oui.
+bool appli_grasseMatinee(bool active);
+bool appli_typeProchainMatin(int type);
+bool appli_siesteAujourdhui(int sieste);
+bool appli_siesteVoulue(bool sieste);  // interrupteur : revient au planning s'il donne déjà cette valeur
 void appli_tap();                 // comme un double tapotement : réveille l'affichage
 void appli_apercu(wb::Apercu a, int jeu = -1);  // force une luminosité quelques secondes (page web)
 void appli_reglagesModifies();    // à appeler après toute modification de « reglages »

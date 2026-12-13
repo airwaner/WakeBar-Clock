@@ -50,7 +50,7 @@ Le réveil affiche aussi l'heure (quatre chiffres) et le jour de la semaine (L M
 - **Tutoriel** : la page guide le parent pour expliquer le réveil à l'enfant, étape par étape, en le lui montrant en vrai.
 - **Personnalisation** : couleurs des chiffres, de la lettre du jour, du curseur, de la sieste, luminosités, ce qui reste allumé dans le noir. Par défaut, rien n'est à régler.
 - **Mot de passe** facultatif pour protéger les réglages ; l'enfant ne peut rien dérégler en tapotant.
-- **Home Assistant** (option) : la luminosité de la chambre, l'ambiance (sombre / éclairée) et la phase arrivent toutes seules dans Home Assistant, par MQTT. Pratique pour savoir si la lumière est restée allumée.
+- **Home Assistant** (option) : la luminosité de la chambre, l'ambiance (sombre / éclairée) et la phase arrivent toutes seules dans Home Assistant, par MQTT. Pratique pour savoir si la lumière est restée allumée. Et dans l'autre sens : grasse matinée, « demain pas d'école » ou sieste du jour, depuis Home Assistant ou ses automatisations.
 
 <p align="center"><img src="docs/img/page-rythme.png" width="300" alt="Page de réglage : horaires"> &nbsp; <img src="docs/img/page-affichage.png" width="300" alt="Page de réglage : affichage"></p>
 

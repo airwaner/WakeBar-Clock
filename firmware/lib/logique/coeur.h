@@ -71,6 +71,17 @@ public:
 
     ConfigCoeur config;
     int32_t grasseMatineeJour = 0;               // jour du matin décalé, 0 = aucune. À conserver par l'appelant.
+    // Forçages ponctuels (v0.10.0, choix de conception du 2026-12-13), à conserver par l'appelant ;
+    // ils s'effacent seuls une fois leur jour passé (expirerForcages). 0 = aucun.
+    //   typeForceJour / typeForce : type imposé à la journée du matin « typeForceJour »
+    //   (0 école, 1 sans école) : profil de la nuit qui s'y termine (coucher de la veille
+    //   compris), lettre du jour, sieste de ce jour-là.
+    //   siesteForceJour / siesteForce : sieste imposée (1) ou supprimée (0) ce jour-là,
+    //   à l'horaire réglé, quel que soit le type de journée.
+    int32_t typeForceJour = 0;
+    int typeForce = -1;
+    int32_t siesteForceJour = 0;
+    int siesteForce = -1;
     bool (*enVacances)(int32_t jour) = nullptr;  // calendrier scolaire, fourni par l'appelant
 
     // --- Planning ---
@@ -93,9 +104,29 @@ public:
     void apercu(Apercu a, uint32_t ms, int jeu = -1);
     // geste = vrai : triple tapotement, accepté seulement de 3 h avant le coucher jusqu'à
     // « peut se réveiller ». Renvoie vrai si grasseMatineeJour a changé.
-    bool basculerGrasseMatinee(bool geste, const Temps& t, uint32_t ms);
+    // annonce = faux : sans retour visuel (commandes de Home Assistant, v0.10.0).
+    bool basculerGrasseMatinee(bool geste, const Temps& t, uint32_t ms, bool annonce = true);
     // La grasse matinée s'efface une fois son matin passé. Renvoie vrai si elle a changé.
     bool expirerGrasseMatinee(const Temps& t);
+
+    // --- Forçages ponctuels (v0.10.0) ---
+    // Prochain matin : celui de la nuit en cours ou à venir (le premier dont « peut se lever »
+    // n'est pas passé), comme la grasse matinée de la page. 0 si l'heure est inconnue.
+    int32_t prochainMatin(const Temps& t) const;
+    bool grasseMatineeProchainMatin(const Temps& t) const;
+    // Grasse matinée du prochain matin, sans annonce. Renvoie vrai si quelque chose a changé.
+    bool reglerGrasseMatinee(bool active, const Temps& t, uint32_t ms);
+    // type : -1 automatique, 0 école, 1 sans école. Renvoie vrai si quelque chose a changé.
+    bool forcerTypeProchainMatin(int type, const Temps& t);
+    int typeForceProchainMatin(const Temps& t) const;  // -1 si automatique
+    // force : -1 selon le planning, 0 pas de sieste, 1 sieste. Aujourd'hui = date du jour.
+    bool forcerSiesteAujourdhui(int force, const Temps& t);
+    int siesteForceAujourdhui(const Temps& t) const;   // -1 si selon le planning
+    bool siesteAujourdhui(const Temps& t) const;       // une sieste a lieu aujourd'hui
+    // Interrupteur « sieste aujourd'hui » : force la valeur voulue, ou revient au planning
+    // si le planning donne déjà cette valeur. Renvoie vrai si quelque chose a changé.
+    bool reglerSiesteAujourdhui(bool voulue, const Temps& t);
+    bool expirerForcages(const Temps& t);              // vrai si un forçage a été effacé
 
     // --- Tutoriel parent / enfant (docs/technique/firmware.md, « Tutoriel parent / enfant ») ---
     // etape 1 à NB_ETAPES_TUTO : démarre ou relance cette étape ; 0 : quitte. Renvoie faux

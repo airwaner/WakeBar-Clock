@@ -87,7 +87,7 @@ details.aide[open] p{display:block}
 <div class="onglet" id="o_rythme">
 <section>
 <div class="titre"><h2>Horaires</h2><details class="aide"><summary>?</summary></details></div>
-<p class="doux aide-texte" hidden>Sieste : cochez les types de journée où elle a lieu ; elle apparaît sur la frise de jour, dans sa couleur, à sa place. Les jours non cochés suivent la colonne « Sans école ». Le profil est celui du matin : la nuit qui précède un jour sans école suit « Sans école », coucher de la veille compris. Grasse matinée : lever décalé d'une heure le lendemain ; sans téléphone, trois tapotements sur le réveil, le soir.</p>
+<p class="doux aide-texte" hidden>Sieste : cochez les types de journée où elle a lieu ; elle apparaît sur la frise de jour, dans sa couleur, à sa place. Les jours non cochés suivent la colonne « Sans école ». Le profil est celui du matin : la nuit qui précède un jour sans école suit « Sans école », coucher de la veille compris. Grasse matinée : lever décalé d'une heure le lendemain ; sans téléphone, trois tapotements sur le réveil, le soir. Exceptions : pour un pont, une journée sans classe ou un enfant malade, imposez le type du prochain matin (horaires de la nuit qui le précède, coucher compris) ; imposez ou supprimez la sieste du jour. Elles s'effacent d'elles-mêmes le lendemain.</p>
 <table>
 <tr><th></th><th>Jours d'école</th><th>Sans école</th></tr>
 <tr><td>Coucher</td><td><input type="time" id="s_coucher"></td><td><input type="time" id="w_coucher"></td></tr>
@@ -104,6 +104,10 @@ details.aide[open] p{display:block}
 <div class="ligne" style="margin:10px 0 0"><h3 style="margin:0">Sieste</h3><div id="sieste_jours" class="jours"></div></div>
 <div class="ligne" id="sieste_h" style="margin:4px 0 0"><span class="doux">de</span><input type="time" id="sieste_debut" style="flex:1"><span class="doux">pendant</span><input type="number" id="sieste_duree" min="10" max="300" style="flex:1"><span class="doux">min</span></div>
 <div class="ligne" style="margin:10px 0 0"><button class="fort" id="b_gm" style="margin:0">Grasse matinée : +1 h</button><span class="doux" id="gm_etat"></span></div>
+<h3>Exceptions</h3>
+<div class="ligne" style="margin:4px 0 0"><label for="f_prochain" style="flex:1">Prochain matin</label><select id="f_prochain" style="flex:1"><option value="auto">Automatique</option><option value="ecole">Jour d'école</option><option value="sans">Sans école</option></select></div>
+<div class="ligne" style="margin:4px 0 0"><label for="f_sieste" style="flex:1">Sieste aujourd'hui</label><select id="f_sieste" style="flex:1"><option value="auto">Selon le planning</option><option value="oui">Oui</option><option value="non">Non</option></select></div>
+<p class="doux" id="f_etat" style="margin:4px 0 0"></p>
 </section>
 </div>
 
@@ -281,7 +285,7 @@ function visibilite(){
 const TYPES_SIESTE=['École','Sans école','Vacances'];
 $('sieste_jours').innerHTML=TYPES_SIESTE.map((j,i)=>'<label><input type="checkbox" id="si'+i+'"> '+j+'</label>').join('');
 function masqueSieste(){let m=0;for(let i=0;i<3;i++)if($('si'+i).checked)m|=1<<i;return m}
-function visSieste(){$('sieste_h').style.opacity=masqueSieste()?1:.45}
+function visSieste(){$('sieste_h').style.opacity=(masqueSieste()||$('f_sieste').value==='oui')?1:.45}
 for(let i=0;i<3;i++)$('si'+i).addEventListener('change',async()=>{visSieste();if(!pret)return;
   try{await poster('/api/reglages',{sieste:masqueSieste()});dire('Enregistré');rafraichir()}catch(x){dire('Échec : '+x.message)}});
 function masqueEcole(){let m=0;for(let i=0;i<7;i++)if($('je'+i).checked)m|=1<<i;return m}
@@ -338,6 +342,9 @@ async function rafraichir(){
   $('pastilles').innerHTML=p;
   $('nuit').textContent=s.connue?(s.phase==='jour'?'Prochaine nuit':'Nuit en cours')+' ('+PROFILS[s.profil]+') : '+s.nuit.coucher+' → '+s.nuit.reveil+' → '+s.nuit.lever:'';
   $('gm_etat').textContent=s.grasse_matinee?'lever à '+s.nuit.lever:'';
+  if(s.prochain&&document.activeElement!==$('f_prochain'))$('f_prochain').value=s.prochain.force;
+  if(s.sieste_auj&&document.activeElement!==$('f_sieste')){$('f_sieste').value=s.sieste_auj.force;visSieste()}
+  if(s.prochain)$('f_etat').textContent='Prochain matin : '+{ecole:'jour d\'école',sans:'sans école',vacances:'vacances'}[s.prochain.type]+' · sieste aujourd\'hui : '+(s.sieste_auj.prevue?'oui':'non');
   $('b_gm').textContent=s.grasse_matinee?'Annuler la grasse matinée':'Grasse matinée : +1 h';
   $('vac_etat').textContent='Calendrier : '+s.vacances.etat+(s.vacances.prochaine?' · prochaines du '+s.vacances.prochaine+' au '+s.vacances.reprise:'');
   const mem=s.wifi.memorises||[];
@@ -400,6 +407,7 @@ let wpsSuivi=false,wifiAffiches='';
 $('b_wps').onclick=async()=>{try{const r=await poster('/api/wps');if(!r.ok)return dire('WPS impossible');wpsSuivi=true;$('wps_etat').textContent='Appuyez sur WPS de la box (2 min)…'}catch(x){dire('Échec : '+x.message)}};
 $('b_wifi').onclick=async()=>{if(!$('ssid').value)return dire('Nom du réseau manquant');
   try{await poster('/api/wifi',{ssid:$('ssid').value,mdp:$('mdp').value});dire('Enregistré, redémarrage…')}catch(x){dire('Échec : '+x.message)}};
+for(const [id,cle] of [['f_prochain','prochain'],['f_sieste','sieste']])$(id).onchange=async()=>{try{const r=await poster('/api/forcer',{[cle]:$(id).value});dire(r.ok?'C\'est noté':'Impossible : heure inconnue');rafraichir()}catch(x){dire('Échec : '+x.message)}};
 $('b_gm').onclick=async()=>{try{const r=await poster('/api/grasse-matinee');dire(r.ok?'C\'est noté':'Impossible : heure inconnue');rafraichir()}catch(x){dire('Échec : '+x.message)}};
 $('b_tap').onclick=()=>poster('/api/action',{nom:'tap'}).catch(()=>{});
 for(const b of document.querySelectorAll('[data-demo]'))b.onclick=()=>poster('/api/action',{nom:'demo',vitesse:b.dataset.demo,jour:b.dataset.jour||'0'}).then(rafraichir).catch(x=>dire('Échec : '+x.message));

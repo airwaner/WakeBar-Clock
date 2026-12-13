@@ -126,7 +126,7 @@ static void pas() {
     if (ms - tSeconde >= 1000) {
         tSeconde = ms;
         coeur.alimentation(vbus);
-        if (!demo) coeur.expirerGrasseMatinee(tempsCourant());
+        if (!demo) coeur.expirerGrasseMatinee(tempsCourant()), coeur.expirerForcages(tempsCourant());
     }
     if (majSimulee) {
         const uint32_t e = ms - majDebut;
@@ -264,6 +264,15 @@ static string jsonEtat() {
     j += ",\"nuit\":{\"coucher\":\"" + hhmmAbsolu(coeur.nuit.coucher) + "\",\"reveil\":\"" + hhmmAbsolu(coeur.nuit.reveil) +
          "\",\"lever\":\"" + hhmmAbsolu(coeur.nuit.lever) + "\"}";
     j += fmt(",\"grasse_matinee\":%s,\"sieste\":%s", vf(coeur.grasseMatinee), vf(coeur.enSieste));
+    {  // forçages ponctuels (v0.10.0), mêmes champs que firmware/src/reseau.cpp
+        static const char* const TYPES[3] = {"ecole", "sans", "vacances"};
+        const int f = coeur.typeForceProchainMatin(t), s = coeur.siesteForceAujourdhui(t);
+        const int32_t pm = coeur.prochainMatin(t);
+        j += string(",\"prochain\":{\"force\":\"") + (f < 0 ? "auto" : TYPES[f]) + "\",\"type\":\"" +
+             TYPES[(pm ? coeur.typeJournee(pm) : 0) % 3] + "\",\"grasse_matinee\":" + vf(coeur.grasseMatineeProchainMatin(t)) + "}";
+        j += string(",\"sieste_auj\":{\"force\":\"") + (s < 0 ? "auto" : s ? "oui" : "non") + "\",\"prevue\":" +
+             vf(coeur.siesteAujourdhui(t)) + "}";
+    }
     j += fmt(",\"tuto\":{\"etape\":%d,\"gestes\":%u}", coeur.etapeTuto(), (unsigned)coeur.gestesTuto);
     j += fmt(",\"lux\":%.1f,\"lux_ok\":%s,\"sombre\":%s", coeur.lux, vf(luxOk), vf(coeur.sombre));
     j += fmt(",\"vbus\":%.2f,\"plafond\":%.0f,\"courant\":%.0f,\"echelle\":%.3f", coeur.vbus, coeur.plafond, courant, echelle);
@@ -490,6 +499,11 @@ static Reponse repondre(const string& methode, const string& chemin, const strin
         R(200, J, post ? ok : jsonReglages());
     } else if (chemin == "/api/grasse-matinee" && post) {
         R(200, J, fmt("{\"ok\":%s}", vf(coeur.basculerGrasseMatinee(false, tempsCourant(), ms))));
+    } else if (chemin == "/api/forcer" && post) {
+        const Temps t = tempsCourant();
+        if (a(args, "prochain", v)) coeur.forcerTypeProchainMatin(v == "ecole" ? 0 : v == "sans" ? 1 : -1, t);
+        if (a(args, "sieste", v)) coeur.forcerSiesteAujourdhui(v == "oui" ? 1 : v == "non" ? 0 : -1, t);
+        R(200, J, fmt("{\"ok\":%s}", vf(t.connue)));
     } else if (chemin == "/api/apercu" && post) {
         a(args, "mode", v);
         string jeu;

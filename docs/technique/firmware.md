@@ -1,6 +1,6 @@
 # Firmware
 
-**Version 0.9.0.** Ce document décrit ce qui est codé et comment s'en servir : outils, simulateur, organisation du code, rendu, frise, réseau, sécurité, console. La logique pure est couverte par 48 tests unitaires qui passent sur PC. Historique des versions : `CHANGELOG.md` à la racine du dépôt.
+**Version 0.10.0.** Ce document décrit ce qui est codé et comment s'en servir : outils, simulateur, organisation du code, rendu, frise, réseau, sécurité, console. La logique pure est couverte par 51 tests unitaires qui passent sur PC. Historique des versions : `CHANGELOG.md` à la racine du dépôt.
 
 ---
 
@@ -87,7 +87,7 @@ src/                  COUCHE MATÉRIELLE
   mqtt.h/.cpp           Home Assistant par MQTT (option, client esp-mqtt)
   page_web.h            la page de réglage (HTML embarqué)
   console.h/.cpp        console série et banc de test
-test/test_logique/    48 tests unitaires
+test/test_logique/    51 tests unitaires
 ../simulateur/        SIMULATEUR (PC et navigateur)
   simu.cpp              le cœur + la même API que le firmware (serveur local, ou WebAssembly)
   web/                  construction du simulateur en ligne (construire.py, pont.js)
@@ -405,7 +405,7 @@ Vérifié au simulateur en 375 × 667 px (petit téléphone) : les cinq premiers
 
 **Accueil de première configuration (v0.7.7, idée de conception).** Carte « Bienvenue ! Le réveil est installé. » au-dessus des onglets, en deux étapes : (1) « Faire le tutoriel » ouvre l'onglet Enfant ; (2) mettre la page sur l'écran d'accueil du téléphone, avec la marche à suivre selon le navigateur (iPhone : Safari, Partager, « Sur l'écran d'accueil » ; Android : Chrome, ⋮, « Ajouter à l'écran d'accueil » ; autre : favoris), l'adresse conseillée `http://<nom>.local` et l'IP, et le conseil de réserver l'adresse dans la box si `.local` ne s'ouvre pas. Affichée seulement quand la page est ouverte depuis le Wi-Fi de la maison (`wifi.connecte` et adresse de la page différente de `wifi.ap_ip`, 192.168.4.1), jamais depuis le point d'accès dont l'adresse ne servirait plus. Mémorisée par téléphone : « Plus tard » (`sessionStorage`, revient à la prochaine visite), « C'est fait, ne plus afficher » (`localStorage`). Bouton « Revoir l'accueil » dans l'onglet Plus. Rien ne change sur le réveil. **Icône et manifeste** : `/icone.png` (192 × 192, « 07:00 » ambre et une frise, 583 octets, générée par `scripts/icone.py` dans `src/icone.h`) et `/manifest.json` (nom court « WakeBar », `display: standalone`), servis par la carte et par le simulateur.
 
-**Mise à jour OTA** : onglet « Plus », « Mise à jour du logiciel », envoyer `firmware.bin` (compilé : `firmware/.pio/build/wakebar/firmware.bin` ; ou `site/flasheur/wakebar-clock-0.9.0-ota.bin`). Première installation sans outil : le flasheur en ligne (`README.md`).
+**Mise à jour OTA** : onglet « Plus », « Mise à jour du logiciel », envoyer `firmware.bin` (compilé : `firmware/.pio/build/wakebar/firmware.bin` ; ou `site/flasheur/wakebar-clock-0.10.0-ota.bin`). Première installation sans outil : le flasheur en ligne (`README.md`).
 
 **Démonstration** : fait défiler la prochaine nuit en accéléré (× 300 ou × 900), ou depuis la v0.8.0 la journée de demain (× 600), pour montrer la frise à l'enfant ou régler les niveaux.
 
@@ -436,7 +436,33 @@ Sujets :
 
 Capteurs annoncés (appareil nommé `<nom>`, modèle « WakeBar Clock », version, lien vers la page) : **Luminosité** (lx, `illuminance`), **Ambiance** (`sombre` / `éclairée`, mêmes mots et même seuil que la page : seuil jour / nuit, hystérésis, 3 s de confirmation), **Phase** (`Dodo`, `Peut se réveiller`, `Peut se lever`, `Journée`, `Sieste`), **Signal Wi-Fi** (dBm, diagnostic). L'état est publié tout de suite quand l'ambiance ou la phase change, toutes les 2 s au plus si le lux varie d'au moins 0,5 lx et 15 %, et au moins une fois par minute.
 
-Pas encore de commande depuis Home Assistant : le planning, l'heure et le passage au vert restent calculés par le réveil, qui fonctionne de la même façon sans serveur.
+Commandes depuis Home Assistant : à partir de la v0.10.0, section suivante. Le planning, l'heure et le passage au vert restent calculés par le réveil, qui fonctionne de la même façon sans serveur.
+
+### Commandes et exceptions (v0.10.0)
+
+Trois commandes ponctuelles, qui **s'effacent seules** une fois leur jour passé (`Coeur::expirerForcages`, heure validée requise). Elles sont enregistrées à part des réglages, avec la grasse matinée (clés NVS `override`, `type_fj`, `type_f`, `sieste_fj`, `sieste_f`), donc gardées après un redémarrage.
+
+| Commande | Effet | Cœur |
+|---|---|---|
+| Grasse matinée du prochain matin | lever + 1 h, comme le bouton de la page | `reglerGrasseMatinee` (sans annonce) |
+| Type du prochain matin : automatique / école / sans école | profil de la nuit qui s'y termine (**coucher de la veille compris**), lettre du jour, sieste de ce jour-là | `forcerTypeProchainMatin` |
+| Sieste aujourd'hui : planning / oui / non | impose ou supprime la sieste du jour, à l'horaire réglé, quel que soit le type de journée | `forcerSiesteAujourdhui`, `reglerSiesteAujourdhui` |
+
+« Prochain matin » = celui de la nuit en cours ou à venir, le premier dont « peut se lever » n'est pas passé (`Coeur::prochainMatin`) : à 21 h comme à 3 h du matin, c'est le matin qui vient.
+
+**Aucun retour visuel** pour ces commandes : une automatisation du soir ne doit pas allumer la chambre. Le bouton « Grasse matinée » de la page et le triple tapotement gardent leur annonce.
+
+**Page de réglage**, onglet Rythme, rubrique « Exceptions ». API : `POST /api/forcer` avec `prochain=auto|ecole|sans` et/ou `sieste=auto|oui|non` ; `/api/etat` renvoie `"prochain":{"force","type","grasse_matinee"}` et `"sieste_auj":{"force","prevue"}`.
+
+**MQTT** : le réveil s'abonne à `wakebar/<nom>/cmd/#` (QoS 1) ; les messages **retenus sont ignorés** (une vieille commande ne doit pas s'appliquer). Le message arrive dans la tâche MQTT et passe par une file de 4 commandes vers la boucle principale, seule à toucher au cœur.
+
+| Entité | Sujet de commande | Valeurs | État (dans `wakebar/<nom>/etat`) |
+|---|---|---|---|
+| interrupteur « Grasse matinée demain » | `cmd/grasse_matinee` | `ON` / `OFF` | `grasse_matinee` |
+| liste « Type de journée demain » | `cmd/type_demain` | `Automatique` / `École` / `Sans école` | `type_demain` |
+| interrupteur « Sieste aujourd'hui » | `cmd/sieste` | `ON` / `OFF` | `sieste` (sieste effective du jour) |
+
+Basculer l'interrupteur de sieste vers la valeur que donne déjà le planning efface le forçage. **Le mot de passe de la page ne protège pas MQTT** : ce sont les identifiants du serveur MQTT qui protègent les commandes.
 
 ### Mise à jour visible (v0.9.0)
 

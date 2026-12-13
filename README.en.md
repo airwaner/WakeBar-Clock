@@ -29,7 +29,7 @@ The clock also shows the time and the day of the week, adapts its brightness to 
 - **[Online simulator](https://airwaner.github.io/WakeBar-Clock/simulateur/)**: the real firmware, compiled to WebAssembly, running in your browser.
 - **[Browser flasher](https://airwaner.github.io/WakeBar-Clock/flasheur/)**: program a board over USB-C from Chrome or Edge, nothing to install.
 - Settings from any phone on the home Wi-Fi: no app, no account, no cloud.
-- Optional **Home Assistant** integration over MQTT (auto-discovery): room light level, dark / lit, current phase.
+- Optional **Home Assistant** integration over MQTT (auto-discovery): room light level, dark / lit, current phase; and commands: sleep-in tomorrow, school day or not tomorrow, nap today.
 
 ![The PCB, front side](docs/img/T10-face-avant.png)
 
