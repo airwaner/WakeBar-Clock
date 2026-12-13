@@ -1,0 +1,5 @@
+[
+  {"version": "0.10.0", "resume": "Commandes depuis Home Assistant (grasse matinée demain, type de journée demain, sieste aujourd'hui) et « exceptions » dans l'onglet Rythme : pont, journée sans classe, enfant malade.", "ota": "wakebar-clock-0.10.0-ota.bin", "complet": "wakebar-clock-0.10.0.bin"},
+  {"version": "0.9.0", "resume": "Home Assistant par MQTT, en option : luminosité de la chambre, sombre ou éclairée, phase. Mise à jour visible sur le réveil (« UPdt », frise magenta).", "ota": "wakebar-clock-0.9.0-ota.bin", "complet": "wakebar-clock-0.9.0.bin"},
+  {"version": "0.8.0", "resume": "Première version publiée : frise de jour et sieste, point blanc précis ou diffus, mot de passe des réglages, point d'accès protégé par un code.", "ota": "wakebar-clock-0.8.0-ota.bin", "complet": "wakebar-clock-0.8.0.bin"}
+]
