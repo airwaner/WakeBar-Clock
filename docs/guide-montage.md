@@ -75,8 +75,10 @@ Pour compiler soi-même : ouvrir le dossier [`firmware/`](../firmware/) dans VSC
 
 Une carte qui sort de chez JLCPCB a une mémoire **vide** : sans programme à lancer, elle **redémarre toutes les 2 secondes environ**, et l'ordinateur la voit apparaître et disparaître sans cesse (le son de branchement USB se répète). Le flasheur en ligne n'a pas le temps de s'y connecter. Deux solutions, à n'utiliser **qu'une fois** : dès qu'un programme est installé, la carte est reconnue normalement.
 
-1. **Avec le flasheur en ligne** : débrancher la carte, relier les pastilles de test **TP7** et **TP6**, voisines au dos de la carte (pince, trombone ou bout de fil), rebrancher, puis retirer le pont. La carte reste alors en mode programmation, son port ne bouge plus : lancer l'installation. À la fin, débrancher et rebrancher.
-2. **Avec PlatformIO** (ci-dessus) : *Upload* se connecte assez vite pour attraper la carte entre deux redémarrages, sans toucher aux pastilles. Les mises à jour suivantes peuvent ensuite passer par le flasheur en ligne ou par la page de réglage.
+1. **Avec PlatformIO** (le plus simple, ci-dessus) : *Upload* se connecte assez vite pour attraper la carte entre deux redémarrages, sans rien toucher sur la carte. Essayé sur une carte neuve : ça fonctionne du premier coup.
+2. **Sans PlatformIO, avec le flasheur en ligne** : débrancher la carte, relier les pastilles de test **TP7** et **TP6**, voisines au dos de la carte (pince, trombone ou bout de fil), rebrancher, puis retirer le pont. La carte reste alors en mode programmation, son port ne bouge plus : lancer l'installation. À la fin, débrancher et rebrancher.
+
+Une fois ce premier programme installé, **toutes les mises à jour se font simplement** : depuis le flasheur en ligne par le câble USB-C, ou sans câble depuis la page de réglage (onglet **Plus**).
 
 ## 5. Relier le réveil au Wi-Fi
 
