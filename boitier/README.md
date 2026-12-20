@@ -1,6 +1,8 @@
 # Boîtier
 
-<img src="../docs/img/boitier-fusion.png" width="360" alt="Boîtier, vue Fusion 360">
+![Montage : la carte glisse dans le boîtier, puis le capot droit se clipse](../docs/img/montage-boitier.gif)
+
+*Le montage : la carte glisse dans le boîtier, le capot droit se clipse. Aucune vis.*
 
 | Fichier | Contenu |
 |---|---|

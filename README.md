@@ -62,6 +62,8 @@ Guides : [monter et installer](docs/guide-montage.md) · [régler](docs/guide-re
 
 ## Fabriquer le sien
 
+![Montage : la carte glisse dans le boîtier, le capot droit se clipse, sans vis](docs/img/montage-boitier.gif)
+
 | Dossier | Contenu |
 |---|---|
 | [`carte/`](carte/) | Carte électronique (KiCad 10) et fichiers de fabrication prêts pour JLCPCB : Gerber, nomenclature, positions. |

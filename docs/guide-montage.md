@@ -61,6 +61,8 @@ Insérer une pile bouton **CR1220** dans son support, au dos de la carte. Elle g
 
 Ouvrir [`boitier/WakeBarClock_Reveil-Complet_RtP.3mf`](../boitier/) dans **Bambu Studio** : les pièces sont déjà disposées sur le plateau, avec leurs réglages d'impression. Le modèle monté (`WakeBarClock_Complet.3mf`) montre comment les pièces s'assemblent ; la source Fusion 360 (`WakeBarClock_Complet.f3d`) permet de l'adapter.
 
+![Montage : la carte glisse dans le boîtier, puis le capot droit se clipse](img/montage-boitier.gif)
+
 La carte **se glisse** dans le boîtier, sans vis : le guidage se resserre tout au long de l'insertion, jusqu'à la bloquer complètement. Ce serrage, le même d'un réveil à l'autre, donne aussi à tous la même sensibilité au tapotement ; elle reste réglable dans la page de réglage (onglet **Plus**, « Seuil de tapotement »). Le connecteur USB-C sort à l'arrière.
 
 La carte garde **4 trous M2,5** (perçage 2,7 mm, positions dans [l'implantation](technique/implantation.md)) : inutiles avec ce boîtier, ils sont là pour qui préfère dessiner le sien et visser la carte.

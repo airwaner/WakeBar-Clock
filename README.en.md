@@ -39,6 +39,8 @@ The clock also shows the time and the day of the week, adapts its brightness to 
 
 ## Repository
 
+![Assembly: the board slides into the case, the right cap clips on, no screws](docs/img/montage-boitier.gif)
+
 | Folder | Content |
 |---|---|
 | `carte/` | PCB (KiCad 10) and JLCPCB-ready production files (Gerber, BOM, placement). |
