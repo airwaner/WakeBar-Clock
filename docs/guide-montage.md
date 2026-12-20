@@ -71,6 +71,13 @@ Le plus simple : **[le flasheur en ligne](https://airwaner.github.io/WakeBar-Clo
 
 Pour compiler soi-même : ouvrir le dossier [`firmware/`](../firmware/) dans VSCode avec l'extension PlatformIO, puis *Upload* (environnement `wakebar`). Détails dans la [doc firmware](technique/firmware.md).
 
+### Première programmation d'une carte neuve
+
+Une carte qui sort de chez JLCPCB a une mémoire **vide** : sans programme à lancer, elle **redémarre toutes les 2 secondes environ**, et l'ordinateur la voit apparaître et disparaître sans cesse (le son de branchement USB se répète). Le flasheur en ligne n'a pas le temps de s'y connecter. Deux solutions, à n'utiliser **qu'une fois** : dès qu'un programme est installé, la carte est reconnue normalement.
+
+1. **Avec le flasheur en ligne** : débrancher la carte, relier les pastilles de test **TP7** et **TP6**, voisines au dos de la carte (pince, trombone ou bout de fil), rebrancher, puis retirer le pont. La carte reste alors en mode programmation, son port ne bouge plus : lancer l'installation. À la fin, débrancher et rebrancher.
+2. **Avec PlatformIO** (ci-dessus) : *Upload* se connecte assez vite pour attraper la carte entre deux redémarrages, sans toucher aux pastilles. Les mises à jour suivantes peuvent ensuite passer par le flasheur en ligne ou par la page de réglage.
+
 ## 5. Relier le réveil au Wi-Fi
 
 1. Brancher le réveil sur un chargeur USB (5 V, 1 A conseillé ; il s'adapte à un chargeur plus faible en baissant sa luminosité).
