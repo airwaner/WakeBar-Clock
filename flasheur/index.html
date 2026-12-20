@@ -60,6 +60,9 @@ esp-web-install-button{--esp-tools-button-color:#ffb347;--esp-tools-button-text-
 <h2>Diagnostic</h2>
 <p>La <a href="../console/">console série</a> se connecte au réveil par le même câble, sans le faire redémarrer : état complet (<code>etat</code>), banc de test (<code>test</code>), mesures (<code>rtc</code>, <code>vbus</code>, <code>lux</code>…). Fermez cette page-ci avant de l'utiliser.</p>
 
+<h2>Carte neuve, jamais programmée</h2>
+<p>Sa mémoire est vide : elle <b>redémarre toutes les 2 secondes environ</b>, son port apparaît et disparaît sans cesse (le son de branchement USB se répète), et l'installation n'a pas le temps de démarrer. À faire <b>une seule fois</b> : débranchez la carte, reliez les pastilles de test <code>TP7</code> et <code>TP6</code>, voisines au dos de la carte (pince, trombone ou bout de fil), rebranchez, puis retirez le pont. La carte reste en mode programmation : lancez l'installation, puis débranchez et rebranchez à la fin. Ensuite, la carte est reconnue normalement.</p>
+<p class="doux">Autre solution, sans toucher aux pastilles : programmer cette première fois avec <a href="https://github.com/airwaner/WakeBar-Clock/blob/main/docs/guide-montage.md">PlatformIO</a> (dossier <code>firmware/</code>, <i>Upload</i>), qui se connecte assez vite pour attraper la carte entre deux redémarrages.</p>
 <h2>Aucun port proposé ?</h2>
 <p>Le câble est sans doute un câble de charge seule : prenez un câble USB-C qui transporte les données.</p>
 <p class="doux">Les mises à jour suivantes peuvent aussi se faire sans câble, depuis la page de réglage du réveil (onglet « Plus », « Mise à jour du logiciel »), avec le fichier <a id="ota" href="wakebar-clock-0.10.0-ota.bin" download><code>wakebar-clock-0.10.0-ota.bin</code></a> (celui de la version choisie plus haut). Revenir à une version précédente garde les réglages ; ceux qu'elle ne connaît pas sont simplement ignorés.</p>
