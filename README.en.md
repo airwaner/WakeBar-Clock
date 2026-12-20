@@ -2,6 +2,10 @@
 
 **An open-source "okay-to-wake" clock and night light for children.** *([Version française](README.md))*
 
+> 🌐 **[Project website](https://airwaner.github.io/WakeBar-Clock/)**: overview, simulator, firmware installer · 📄 [Printable user guide (PDF, French)](docs/notice/WakeBar-Clock_notice.pdf) · 🛠️ [Build your own (French)](docs/guide-montage.md)
+
+[![Buy me a coffee on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/airwaner)
+
 ![WakeBar Clock in a child's room at night: red bar, the child is asleep](docs/img/photo-nuit.jpg)
 
 ### "Can I get up now?" — the bar answers.
@@ -18,7 +22,7 @@ A white dot moves along the bar: half a bar means half the night. During the day
 |---|---|---|
 | ![Night](docs/img/photo-nuit.jpg) | ![Okay to wake](docs/img/photo-reveil.jpg) | ![Okay to get up](docs/img/photo-lever.jpg) |
 
-<sub>Staged scenes: AI-generated illustrations, fictional children. The exact behaviour is shown below by the simulator, which runs the real firmware.</sub>
+<sub>Staged scenes: AI-generated illustrations, fictional children, on purpose: no real child or home is shown. The exact behaviour is shown below by the simulator, which runs the real firmware.</sub>
 
 | Night: red | Okay to wake: yellow | Okay to get up: green | Daytime, with a nap |
 |---|---|---|---|
@@ -45,6 +49,10 @@ The clock also shows the time and the day of the week, adapts its brightness to 
 | `site/` | Project website (simulator and flasher). |
 
 Documentation is written in French.
+
+## Say thanks
+
+WakeBar Clock is free and will stay free. If it saved you a few lie-ins, you can [buy its author a coffee on Ko-fi](https://ko-fi.com/airwaner) ☕
 
 ## Licences
 

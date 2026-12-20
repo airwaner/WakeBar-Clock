@@ -16,9 +16,42 @@ Fichiers, dans [`carte/production/`](../carte/production/) :
 
 Options de fabrication : **4 couches**, épaisseur **1,6 mm**, finition **HASL sans plomb**, assemblage **des deux faces**. Avant de valider, vérifier dans l'aperçu d'assemblage de JLCPCB que chaque composant est **dans le bon sens** (l'orientation des LED et des circuits intégrés est la cause n° 1 des cartes ratées).
 
-Ordre de grandeur, pour les prototypes : environ 230 € pour 5 cartes montées, port compris, dont une bonne part de frais fixes par commande (chargement des composants, second passage d'assemblage) ; commander plus de cartes fait baisser le prix unitaire. Détail dans la [nomenclature](technique/nomenclature.md).
+Coût réel de la commande des prototypes (5 cartes assemblées des deux faces, livrées en France) :
+
+| Poste | Montant |
+|---|---|
+| Commande JLCPCB, port compris | 227,66 € |
+| Supplément : préparation des composants sensibles à l'humidité (étuvage) | 18,01 € |
+| TVA d'importation et frais de dédouanement, payés à la livraison | ≈ 70 € |
+| **Total** | **≈ 316 €, soit ≈ 63 € par carte montée** |
+
+**Ce coût par carte ne vaut que pour 5 cartes assemblées.** Une bonne part du montant est fixe pour chaque commande (chargement des composants, second passage d'assemblage, port, étuvage) :
+
+- en ne faisant assembler que **2 cartes**, la facture baisse un peu (moins de composants), mais les frais fixes se partagent sur 2 : le **coût par carte est nettement plus élevé** ;
+- au-delà de 5, il baisse.
+
+Ce guide ne chiffre que la commande réellement passée. Pour une autre quantité, **faire un devis sur jlcpcb.com** : il est gratuit et immédiat en déposant les fichiers ci-dessus. Les taxes à la livraison dépendent aussi du montant. Détail dans la [nomenclature](technique/nomenclature.md).
+
+### Quantités : on ne peut pas commander une seule carte
+
+- JLCPCB fabrique les circuits **par 5 au minimum**, mais peut n'en **assembler que 2** : les 3 autres arrivent nues (circuit seul, sans composants), pour quelques euros. Les frais fixes d'assemblage, eux, sont les mêmes pour 2 ou pour 5 cartes montées.
+- **Le plus économique : commander à plusieurs** (famille, amis, club, forum) et se partager les cartes montées.
+
+### Taxes et frais à la livraison
+
+La commande part de Chine. Selon le montant, la TVA d'importation est payée à la commande ou réclamée **à la livraison par le transporteur, avec ses frais de dédouanement**. Sur la commande des 5 prototypes, cela a représenté **environ 70 € de plus** que le total affiché (voir le tableau ci-dessus). À prévoir dans le budget.
+
+### Disponibilité des composants
+
+Les fichiers donnés ici sont **ceux de la commande des prototypes** : cartes reçues, flashées, fonctionnelles du premier coup, sans aucune retouche. Mais le stock de JLCPCB évolue : si une référence est en rupture au moment de votre commande, JLCPCB le signale, et c'est à vous d'attendre son retour ou de choisir un équivalent (même valeur, même boîtier). Ce choix est sous votre responsabilité.
+
+### Et chez un autre fabricant ?
+
+La nomenclature utilise les **références LCSC**, le catalogue de JLCPCB. Un autre assembleur (PCBWay, par exemple) peut fabriquer la carte à partir des mêmes Gerber, mais il achètera les composants lui-même : il faudra lui donner la référence fabricant de chacun (indiquée dans la [nomenclature](technique/nomenclature.md)) et vérifier ses équivalences. C'est faisable, mais **non essayé** : seule la commande JLCPCB a été validée sur de vraies cartes.
 
 La conception complète (KiCad 10) est dans [`carte/`](../carte/) pour qui veut la modifier.
+
+> **Projet personnel, partagé tel quel.** WakeBar Clock n'est pas un produit vendu : ce sont les fichiers d’un réveil conçu pour un usage familial, publiés pour que d'autres puissent le fabriquer. Il n'y a ni garantie, ni support assuré. Les questions et les améliorations sont les bienvenues dans les [issues](https://github.com/airwaner/WakeBar-Clock/issues), sans promesse de réponse.
 
 ## 2. La pile de l'horloge
 
@@ -28,15 +61,15 @@ Insérer une pile bouton **CR1220** dans son support, au dos de la carte. Elle g
 
 Ouvrir [`boitier/WakeBarClock_Reveil-Complet_RtP.3mf`](../boitier/) dans **Bambu Studio** : les pièces sont déjà disposées sur le plateau, avec leurs réglages d'impression. Le modèle monté (`WakeBarClock_Complet.3mf`) montre comment les pièces s'assemblent ; la source Fusion 360 (`WakeBarClock_Complet.f3d`) permet de l'adapter.
 
-La carte se fixe par ses **4 trous M2,5**. Le connecteur USB-C sort à l'arrière.
+La carte **se glisse** dans le boîtier, sans vis : le guidage se resserre tout au long de l'insertion, jusqu'à la bloquer complètement. Ce serrage, le même d'un réveil à l'autre, donne aussi à tous la même sensibilité au tapotement ; elle reste réglable dans la page de réglage (onglet **Plus**, « Seuil de tapotement »). Le connecteur USB-C sort à l'arrière.
+
+La carte garde **4 trous M2,5** (perçage 2,7 mm, positions dans [l'implantation](technique/implantation.md)) : inutiles avec ce boîtier, ils sont là pour qui préfère dessiner le sien et visser la carte.
 
 ## 4. Installer le logiciel
 
 Le plus simple : **[le flasheur en ligne](https://airwaner.github.io/WakeBar-Clock/flasheur/)**, depuis Chrome ou Edge sur un ordinateur, avec un câble USB-C qui transporte les données. Lors de la première installation, accepter d'effacer l'appareil. Après un effacement, le réveil reprend le nom d'usine `wakebar` : avec plusieurs réveils, le renommer aussitôt (onglet **Plus**), en l'ouvrant par son adresse IP.
 
 Pour compiler soi-même : ouvrir le dossier [`firmware/`](../firmware/) dans VSCode avec l'extension PlatformIO, puis *Upload* (environnement `wakebar`). Détails dans la [doc firmware](technique/firmware.md).
-
-Si la carte n'est pas reconnue : débrancher, relier les pastilles de test **TP7** (GPIO9) et **TP6** (masse), voisines au dos de la carte, rebrancher, relâcher, et recommencer : la carte démarre en mode programmation.
 
 ## 5. Relier le réveil au Wi-Fi
 

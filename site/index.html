@@ -37,6 +37,19 @@ a.bloc{display:block;background:var(--carte);border:1px solid var(--bord);border
 a.bloc:hover{border-color:var(--accent)}
 a.bloc b{display:block;font-size:1.1rem;margin-bottom:4px;color:var(--accent)}
 a.bloc.fort{border-color:var(--accent)}
+.hero .ia{position:absolute;right:10px;bottom:8px;font-size:.75rem;color:#f2f2f2;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.25);padding:2px 8px;border-radius:8px}
+.merci{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(135deg,#2a2116,#1a1d23);border:1px solid #5a4424;border-radius:14px;padding:16px 18px}
+.merci b{display:block;font-size:1.1rem;color:var(--accent);margin-bottom:2px}
+.merci div{flex:1 1 320px}
+.merci a{flex:0 0 auto;background:var(--accent);color:#1a1206;font-weight:700;text-decoration:none;padding:10px 18px;border-radius:999px}
+.merci a:hover{filter:brightness(1.1)}
+.encart{margin-top:16px;background:var(--carte);border:1px solid var(--bord);border-left:4px solid var(--accent);border-radius:14px;padding:16px 18px}
+.encart>b{display:block;font-size:1.1rem;color:var(--accent);margin-bottom:6px}
+.encart ul{margin:0 0 10px;padding-left:0;list-style:none}
+.encart li{margin:6px 0}
+.encart li span{font-weight:600;color:var(--texte);margin-right:4px}
+.encart a{color:var(--accent)}
+.encart .liens{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0}
 p{margin:10px 0}
 small{font-size:.8rem}
 footer{margin-top:34px;font-size:.85rem}
@@ -49,6 +62,7 @@ footer a{color:var(--accent)}
 <section class="hero" role="img" aria-label="Le réveil dans une chambre d'enfant, la nuit : chiffres et barre rouges, l'enfant dort">
 <div><h1>« Je peux me lever ? »<br>La barre répond.</h1>
 <p>WakeBar Clock, le réveil-veilleuse qui montre à l'enfant où en est sa nuit. Libre et open source.</p></div>
+<span class="ia">Illustration générée par IA · enfant fictif</span>
 </section>
 
 <div class="frise" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="j"></i><i class="j"></i><i class="v"></i><i class="v"></i></div>
@@ -60,7 +74,7 @@ footer a{color:var(--accent)}
 <figure><img src="img/photo-reveil.jpg" alt="Peut se réveiller : chiffres jaunes" loading="lazy"><figcaption><b>🟡 On peut se réveiller</b><span class="doux">On joue calmement dans son lit.</span></figcaption></figure>
 <figure><img src="img/photo-lever.jpg" alt="Peut se lever : tout est vert" loading="lazy"><figcaption><b>🟢 On peut se lever</b><span class="doux">Tout passe au vert : bonjour !</span></figcaption></figure>
 </div>
-<p><small class="doux">Mises en situation : illustrations générées par IA, enfants fictifs. Le rendu exact est celui du simulateur, ci-dessous.</small></p>
+<p><small class="doux">Toutes les photos avec des enfants sont des <b>illustrations générées par IA</b> : les enfants sont fictifs, par choix, pour ne montrer aucun enfant réel ni aucune maison réelle. Le rendu exact de l'affichage est celui du simulateur, ci-dessous, qui fait tourner le vrai logiciel.</small></p>
 
 <h2>Pensé pour les parents</h2>
 <div class="atouts">
@@ -84,5 +98,21 @@ footer a{color:var(--accent)}
 <a class="bloc" href="console/"><b>Console série</b>Diagnostic d'un réveil branché en USB-C : état, banc de test, mesures.</a>
 </div>
 
-<footer class="doux">Logiciel sous licence GPL v3, matériel sous licence CERN-OHL-S v2. <a href="https://github.com/airwaner/WakeBar-Clock">github.com/airwaner/WakeBar-Clock</a></footer>
+<div class="encart">
+<b>Fabriquer le vôtre : ce qu'il faut savoir</b>
+<ul>
+<li><span>≈ 63 €</span> par carte montée, pour 5 cartes assemblées : coût réel des prototypes chez JLCPCB, livraison, étuvage des composants et douane compris. Pour 2 cartes seulement, le coût par carte est plus élevé : faites un devis, gratuit, sur jlcpcb.com.</li>
+<li><span>5 minimum</span> : JLCPCB fabrique les circuits par 5 et en assemble au moins 2. Le plus économique : commander à plusieurs.</li>
+<li><span>Prêt à commander</span> : les fichiers de la commande des prototypes, cartes fonctionnelles du premier coup, sans retouche. Il reste le boîtier à imprimer et le logiciel à installer depuis cette page.</li>
+<li><span>Tel quel</span> : un projet personnel partagé, pas un produit vendu. Ni garantie ni support assuré.</li>
+</ul>
+<p class="liens"><a href="https://github.com/airwaner/WakeBar-Clock/blob/main/docs/guide-montage.md">Guide de montage →</a><a href="https://github.com/airwaner/WakeBar-Clock/tree/main/carte/production">Fichiers de la carte →</a><a href="https://github.com/airwaner/WakeBar-Clock/tree/main/boitier">Boîtier à imprimer →</a><a href="https://github.com/airwaner/WakeBar-Clock/blob/main/docs/notice/WakeBar-Clock_notice.pdf">Notice à imprimer (PDF) →</a></p>
+</div>
+
+<div class="merci">
+<div><b>Des grasses matinées sauvées ?</b>WakeBar Clock est gratuit et le restera. Si le réveil vous a rendu service, vous pouvez dire merci à son auteur.</div>
+<a href="https://ko-fi.com/airwaner" target="_blank" rel="noopener">☕ Offrir un café</a>
+</div>
+
+<footer class="doux">Logiciel sous licence GPL v3, matériel sous licence CERN-OHL-S v2. <a href="https://github.com/airwaner/WakeBar-Clock">github.com/airwaner/WakeBar-Clock</a> · <a href="https://ko-fi.com/airwaner">☕ ko-fi.com/airwaner</a></footer>
 </main></body></html>

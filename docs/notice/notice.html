@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>WakeBar Clock — Notice d'utilisation</title>
+<style>
+@page{size:A4;margin:14mm 16mm 16mm}
+*{box-sizing:border-box}
+body{margin:0;font:10.5pt/1.45 "Segoe UI",system-ui,sans-serif;color:#222}
+h1{font-size:30pt;margin:0 0 4mm;letter-spacing:-.5pt}
+h2{font-size:17pt;margin:0 0 4mm;padding-bottom:2mm;border-bottom:2.5pt solid #f39c12;color:#1d1d1d}
+h3{font-size:12pt;margin:5mm 0 1.5mm;color:#b8650a}
+p{margin:0 0 2.5mm}
+ul,ol{margin:0 0 3mm;padding-left:5.5mm}
+li{margin:0 0 1.2mm}
+.page{page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+code,.ecran{font-family:Consolas,monospace;background:#f2f2f2;border-radius:3px;padding:0 1.2mm;font-size:9.5pt}
+table{width:100%;border-collapse:collapse;margin:0 0 3mm;font-size:9.8pt}
+th,td{border:.5pt solid #ccc;padding:1.5mm 2mm;text-align:left;vertical-align:top}
+th{background:#fbefdc}
+.encadre{border-radius:2.5mm;padding:2.5mm 3.5mm;margin:3mm 0;font-size:9.6pt;break-inside:avoid}
+.encadre b.t{display:block;margin-bottom:.8mm;font-size:9.8pt}
+.savez{background:#eaf3fb;border-left:2.5mm solid #3b8bd0}
+.savez b.t{color:#24689f}
+.astuce{background:#eaf7ec;border-left:2.5mm solid #3aa655}
+.astuce b.t{color:#277a3d}
+.attention{background:#fdf1e3;border-left:2.5mm solid #e67e22}
+.attention b.t{color:#b05a0d}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.cote{display:grid;grid-template-columns:1fr 52mm;gap:6mm;align-items:start}
+.cote img{width:52mm;border:.5pt solid #ccc;border-radius:2mm}
+.facades{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin:0 0 3mm}
+.facades figure{margin:0}
+.facades img{width:100%;border-radius:2mm;display:block}
+.facades figcaption{font-size:9pt;color:#555;margin-top:.8mm}
+.couv{text-align:center;padding-top:8mm}
+.couv img{width:100%;border-radius:3mm;margin:6mm 0}
+.couv .sous{font-size:14pt;color:#555;margin:0}
+.couv .bas{margin-top:8mm;font-size:10pt;color:#666}
+.etapes li{margin-bottom:2.2mm}
+.geste{display:grid;grid-template-columns:30mm 1fr;gap:1mm 4mm;margin:0 0 3mm}
+.geste b{color:#b8650a}
+.pied{font-size:8.5pt;color:#777;margin-top:6mm}
+.lire{font-size:9.6pt;color:#555;font-style:italic;margin-bottom:4mm}
+</style></head><body>
+
+<!-- 1. Couverture -->
+<section class="page couv">
+<h1>WakeBar Clock</h1>
+<p class="sous">Le réveil qui montre à l'enfant, sans savoir lire l'heure,<br>quand il peut se réveiller et quand il peut se lever.</p>
+<img src="../img/photo-reveil.jpg" alt="Le réveil sur une table de nuit" style="margin-bottom:1mm">
+<p style="font-size:8.5pt;color:#888;margin:0 0 5mm">Illustration générée par IA, enfant fictif.</p>
+<h2 style="border:0;text-align:center;margin-top:2mm">Notice d'utilisation</h2>
+<div class="encadre astuce" style="text-align:left;max-width:140mm;margin:4mm auto">
+<b class="t">Comment lire cette notice</b>
+Le texte principal suffit pour tout faire. Les encadrés <b>« Le saviez-vous ? »</b> et <b>« Astuce »</b> sont là pour ceux qui veulent en savoir plus : on peut les sauter.
+</div>
+<p class="bas">Pour un livret : imprimer en mode « livret » (recto-verso, A4 plié en A5).</p>
+</section>
+
+<!-- 2. Ce que voit l'enfant -->
+<section class="page">
+<h2>1. Ce que voit l'enfant</h2>
+<p>Le réveil a trois parties : <b>l'heure</b> au centre, <b>la barre</b> (la frise) en bas, et <b>la lettre du jour</b> en haut (L, M, M, J, V, S, D). Pas besoin de savoir lire l'heure : <b>les couleurs suffisent</b>.</p>
+
+<div class="facades">
+<figure><img src="../img/facade-nuit.png" alt=""><figcaption><b>Rouge : c'est la nuit, on dort.</b> Le point blanc avance sur la barre ; quand il arrive au jaune, le matin approche.</figcaption></figure>
+<figure><img src="../img/facade-jaune.png" alt=""><figcaption><b>Jaune : on peut se réveiller</b>, jouer calmement dans son lit, mais on reste dans la chambre.</figcaption></figure>
+<figure><img src="../img/facade-vert.png" alt=""><figcaption><b>Vert : on peut se lever !</b> Toute la barre est verte pendant une heure.</figcaption></figure>
+<figure><img src="../img/facade-sieste.png" alt=""><figcaption><b>La journée</b> : la barre verte avance jusqu'au coucher (le rouge du soir au bout). La sieste, si elle est prévue, apparaît en orange.</figcaption></figure>
+</div>
+
+<h3>Le réveil la nuit</h3>
+<p>Dans le noir, tout est <b>très doux</b> pour ne pas gêner le sommeil ; dans une pièce éclairée, l'affichage est franc. Si l'enfant se réveille la nuit, il <b>tapote deux fois</b> sur le réveil : l'affichage s'éclaire 10 secondes, il voit que c'est encore rouge, il se rendort.</p>
+
+<div class="encadre savez">
+<b class="t">Le saviez-vous ?</b>
+La lettre du jour peut prendre une couleur différente les jours d'école, les jours sans école et pendant les vacances (onglet <b>Couleurs</b>). L'enfant apprend ainsi tout seul à reconnaître « aujourd'hui, il y a école ».
+</div>
+<div class="encadre savez">
+<b class="t">Le saviez-vous ?</b>
+Le réveil mesure la lumière de la chambre et passe tout seul en mode nuit quand il fait sombre. Il n'y a rien à allumer ni à éteindre.
+</div>
+</section>
+
+<!-- 3. Mise en route -->
+<section class="page">
+<h2>2. Mise en route (une seule fois)</h2>
+<p class="lire">Compter 5 minutes, avec un téléphone. Pas d'application à installer, pas de compte à créer.</p>
+<ol class="etapes">
+<li><b>Brancher</b> le réveil sur un chargeur USB de téléphone (5 V ; 1 A conseillé).</li>
+<li>Il affiche <span class="ecran">HELLO</span>, puis en boucle <span class="ecran">ConF</span>, <b>un code à 4 chiffres</b>, et l'heure. Noter le code.</li>
+<li>Sur le téléphone, dans les réglages Wi-Fi, se connecter au réseau <b><code>WakeBar-XXXX</code></b>. Mot de passe : <b><code>0000</code> suivi du code affiché</b> (par exemple <code>00004271</code>).</li>
+<li>La page de réglage du réveil <b>s'ouvre d'elle-même</b> (sinon, taper <code>192.168.4.1</code> dans le navigateur). Onglet <b>Wi-Fi</b> : choisir le Wi-Fi de la maison et taper son mot de passe. Le réveil redémarre.</li>
+<li>Remettre le téléphone sur le Wi-Fi de la maison. La page de réglage est maintenant à l'adresse <b><code>http://wakebar.local</code></b>. Une carte « Bienvenue » propose de l'ajouter à l'écran d'accueil du téléphone et de faire le tutoriel avec l'enfant.</li>
+</ol>
+<p><b>C'est tout : le réveil fonctionne déjà</b>, avec des horaires prêts à l'emploi (page suivante). Il prend l'heure tout seul sur Internet et passe tout seul à l'heure d'été et d'hiver.</p>
+
+<div class="encadre astuce">
+<b class="t">Astuce</b>
+Ajouter la page à l'écran d'accueil du téléphone : elle s'ouvre ensuite d'un geste, comme une application.
+</div>
+<div class="encadre astuce">
+<b class="t">Astuce : la box a un bouton WPS ?</b>
+Onglet <b>Wi-Fi</b>, « Associer par WPS », puis appuyer sur le bouton de la box : pas de mot de passe à taper. Le réveil retient jusqu'à <b>4 réseaux</b> (maison, grands-parents…).
+</div>
+<div class="encadre savez">
+<b class="t">Le saviez-vous ?</b>
+Une petite pile bouton (CR1220) au dos de la carte garde l'heure pendant une coupure de courant. Sans Internet, l'heure se règle à la main : onglet <b>Wi-Fi</b>, « Prendre l'heure de ce téléphone ».
+</div>
+<div class="encadre savez">
+<b class="t">Le saviez-vous ?</b>
+Si le Wi-Fi disparaît (box changée, déménagement), le réveil rouvre son réseau <code>WakeBar-XXXX</code> pendant 10 minutes : il suffit de reprendre à l'étape 3. En attendant, il continue de fonctionner normalement.
+</div>
+<div class="encadre attention">
+<b class="t">Plusieurs réveils à la maison ?</b>
+Ils s'appellent tous <code>wakebar</code> au départ. Donner un nom à chacun (onglet <b>Plus</b>, « Nom sur le réseau ») : par exemple <code>chambre-bleue</code> s'ouvrira à l'adresse <code>http://chambre-bleue.local</code>.
+</div>
+</section>
+
+<!-- 4. Expliquer à l'enfant + gestes -->
+<section class="page">
+<h2>3. Expliquer le réveil à l'enfant</h2>
+<p>Le plus efficace : le lui <b>montrer en vrai</b>. Onglet <b>Enfant</b>, <b>Tutoriel</b> : le téléphone devient une télécommande. À chaque étape, le réveil montre une situation (la nuit, le coucher, le jaune, le vert, la journée, que faire si on se réveille la nuit…) et le téléphone propose une phrase à dire à l'enfant. Son prénom peut y être inséré.</p>
+<p>Rien n'est modifié pendant le tutoriel : on peut le refaire autant de fois qu'on veut.</p>
+
+<div class="encadre astuce">
+<b class="t">Astuce : la démonstration</b>
+Onglet <b>Enfant</b>, <b>Démonstration</b> : la prochaine nuit défile en accéléré (2 minutes ou 45 secondes), ou la journée de demain en 1 minute. Idéal le soir, au moment du coucher, pour montrer « ce soir, ça va se passer comme ça ».
+</div>
+
+<h2 style="margin-top:7mm">4. Les gestes sur le réveil</h2>
+<div class="geste">
+<b>2 tapotements</b><span>Éclaire l'affichage 10 secondes (utile la nuit).</span>
+<b>3 tapotements</b><span><b>Grasse matinée</b> : le prochain réveil et le prochain lever sont décalés d'une heure, pour une seule nuit. Le réveil confirme en affichant en vert la nouvelle heure de lever. 3 tapotements de nouveau annulent. Possible de 3 h avant le coucher jusqu'au matin.</span>
+</div>
+
+<div class="encadre savez">
+<b class="t">Le saviez-vous ?</b>
+La sensibilité aux tapotements se règle : onglet <b>Plus</b>, « Seuil de tapotement » (plus petit = plus sensible). À ajuster si le réveil réagit trop, ou pas assez, sur votre table de nuit.
+</div>
+<div class="encadre astuce">
+<b class="t">Astuce</b>
+La grasse matinée se commande aussi depuis le téléphone (onglet <b>Rythme</b>), sans entrer dans la chambre de l'enfant endormi.
+</div>
+</section>
+
+<!-- 5. Rythme -->
+<section class="page">
+<h2>5. Régler les horaires : onglet Rythme</h2>
+<p class="lire">Tout est facultatif : sans aucun réglage, le réveil fonctionne avec les valeurs ci-dessous.</p>
+<div class="cote">
+<div>
+<table>
+<tr><th></th><th>Jours d'école</th><th>Sans école</th></tr>
+<tr><td>Coucher</td><td>20:00</td><td>20:30</td></tr>
+<tr><td>Peut se réveiller (jaune)</td><td>06:45</td><td>07:30</td></tr>
+<tr><td>Peut se lever (vert)</td><td>07:15</td><td>08:00</td></tr>
+</table>
+<ul>
+<li><b>Jours d'école</b> : à cocher (par défaut lundi, mardi, jeudi, vendredi).</li>
+<li><b>Vacances</b> : cocher pour que les vacances scolaires suivent les horaires « sans école », et choisir la <b>zone</b> (A, B ou C). Le calendrier officiel est mis à jour tout seul.</li>
+<li><b>Sieste</b> : choisir les jours où elle a lieu, son heure et sa durée (par défaut 13:30, 90 minutes). Elle apparaît en orange sur la barre.</li>
+<li><b>Grasse matinée +1 h</b> : pour la nuit qui vient seulement.</li>
+<li><b>Exceptions</b> : un pont, une grève, un enfant malade ? « Prochain matin » impose « école » ou « sans école » pour la nuit qui vient ; « Sieste aujourd'hui » l'impose ou la supprime. Elles s'effacent toutes seules le lendemain.</li>
+</ul>
+</div>
+<img src="../img/page-rythme.png" alt="Onglet Rythme">
+</div>
+
+<div class="encadre savez">
+<b class="t">Le saviez-vous ? Une nuit suit les horaires de son matin</b>
+La nuit du vendredi au samedi suit les horaires « sans école », <b>coucher du vendredi compris</b> : l'enfant se couche plus tard le vendredi soir, et dort plus longtemps le samedi matin. De même, la nuit du dimanche au lundi suit les horaires d'école.
+</div>
+<div class="encadre astuce">
+<b class="t">Astuce : commencer en douceur</b>
+Les premiers jours, régler « peut se réveiller » un peu avant l'heure où l'enfant se réveille déjà : il voit le jaune arriver, il réussit, il est fier. On recule ensuite de 10 minutes en 10 minutes.
+</div>
+</section>
+
+<!-- 6. Affichage et couleurs -->
+<section class="page">
+<h2>6. Lumière et couleurs</h2>
+<h3>Onglet Affichage</h3>
+<div class="cote">
+<ul>
+<li><b>Luminosités</b> : de jour, de nuit, et après un double tapotement. Le réveil montre le résultat en direct pendant le réglage.</li>
+<li><b>Dans le noir</b> : choisir ce qui reste allumé (l'heure et le jour, la barre). Tout décocher donne le noir complet, sauf après un tapotement.</li>
+<li><b>Le jour : la frise jusqu'au coucher</b> (activé par défaut). Décoché, la barre s'éteint après le vert du matin et revient au coucher.</li>
+<li><b>Deux-points</b> : fixes ou clignotants, doux ou francs.</li>
+<li><b>Point blanc de la frise</b> : fixe ou qui « respire » ; diffus (glisse d'une lumière à l'autre) ou précis.</li>
+</ul>
+<img src="../img/page-affichage.png" alt="Onglet Affichage">
+</div>
+
+<h3>Onglet Couleurs</h3>
+<p>Toutes facultatives : non cochées, les couleurs d'origine s'appliquent.</p>
+<ul>
+<li>Couleur des <b>heures</b>, des <b>minutes</b>, des <b>deux-points</b>, ou un <b>dégradé</b> (6 formes). La nuit, les chiffres prennent toujours la couleur de la barre, pour que le message reste clair.</li>
+<li><b>Lettre du jour</b> : une couleur par type de journée (école, sans école, vacances).</li>
+<li>Couleur du <b>point blanc</b> et de la <b>sieste</b>.</li>
+</ul>
+
+<div class="encadre savez">
+<b class="t">Le saviez-vous ?</b>
+Chaque réglage est indépendant : en changer un ne modifie rien aux autres. Et le bouton « réglages d'usine » (onglet <b>Plus</b>) ramène tout comme au premier jour.
+</div>
+<div class="encadre astuce">
+<b class="t">Astuce : la chambre est trop lumineuse, ou trop sombre ?</b>
+Le passage au mode nuit se fait vers 5 lux. L'onglet <b>Plus</b> affiche ce que mesure le capteur et permet de déplacer ce seuil.
+</div>
+</section>
+
+<!-- 7. Plus, mot de passe, mises à jour -->
+<section class="page">
+<h2>7. L'onglet Plus</h2>
+<ul>
+<li><b>Mot de passe des réglages</b> (facultatif) : un seul mot de passe, sans identifiant. Il empêche les modifications ; la consultation reste libre. Le téléphone le retient.</li>
+<li><b>Nom sur le réseau</b> : utile avec plusieurs réveils (voir page 3).</li>
+<li><b>Durée du vert</b> après « peut se lever » (60 minutes par défaut).</li>
+<li><b>Seuil jour / nuit</b> et <b>seuil de tapotement</b>.</li>
+<li><b>Fuseau horaire</b> (vide = France).</li>
+<li><b>Mise à jour du logiciel</b>, redémarrage, réglages d'usine.</li>
+</ul>
+
+<div class="encadre savez">
+<b class="t">Le saviez-vous ? Les mises à jour</b>
+De nouvelles versions du logiciel paraissent sur le site du projet. Pendant une mise à jour, le réveil affiche <span class="ecran">UPdt</span> et une barre violette qui se remplit, puis <span class="ecran">donE</span> (barre verte) avant de redémarrer. Les réglages sont conservés.
+</div>
+
+<div class="encadre savez">
+<b class="t">Pour les curieux : Home Assistant</b>
+Si vous avez une installation domotique Home Assistant, le réveil peut lui envoyer la luminosité de la chambre (pour savoir si la lumière est restée allumée) et la phase de la nuit. Il accepte aussi des commandes : grasse matinée demain, type de journée, sieste du jour. C'est désactivé par défaut, et totalement inutile pour se servir du réveil. Détails dans le guide de réglage en ligne.
+</div>
+
+<h2 style="margin-top:7mm">8. Découvrir sans risque</h2>
+<p>Le <b>simulateur en ligne</b> fait tourner le vrai logiciel du réveil dans un navigateur, avec la vraie page de réglage : idéal pour essayer un réglage avant de le faire sur le réveil.</p>
+<p><code>airwaner.github.io/WakeBar-Clock/simulateur</code></p>
+</section>
+
+<!-- 8. Dépannage -->
+<section class="page">
+<h2>9. En cas de souci</h2>
+<table>
+<tr><th style="width:40%">Ce qui se passe</th><th>Que faire</th></tr>
+<tr><td>La page <code>wakebar.local</code> ne s'ouvre pas</td><td>Vérifier que le téléphone est sur le Wi-Fi de la maison. Sinon, utiliser l'adresse IP du réveil, visible dans l'interface de la box (appareil « wakebar »).</td></tr>
+<tr><td>Le réveil affiche <span class="ecran">ConF</span> et un code</td><td>Il ne trouve plus le Wi-Fi de la maison : reprendre la mise en route à l'étape 3 (page 3).</td></tr>
+<tr><td>L'heure est fausse après une coupure</td><td>Sans pile ni Internet, le réveil ne peut pas la retrouver : onglet <b>Wi-Fi</b>, « Prendre l'heure de ce téléphone ».</td></tr>
+<tr><td>Le réveil réagit mal aux tapotements</td><td>Onglet <b>Plus</b>, « Seuil de tapotement » : plus petit = plus sensible.</td></tr>
+<tr><td>L'affichage est trop fort ou trop faible</td><td>Onglet <b>Affichage</b>, « Luminosités ». Avec un petit chargeur, le réveil baisse de lui-même sa luminosité.</td></tr>
+<tr><td>Le réveil ne passe pas en mode nuit</td><td>Onglet <b>Plus</b> : comparer la lumière mesurée au seuil jour / nuit, et l'ajuster.</td></tr>
+</table>
+
+<h3>Mot de passe ou code oublié</h3>
+<p>Débrancher et rebrancher le réveil <b>pendant qu'il affiche <span class="ecran">HELLO</span></b>, plusieurs fois de suite (chaque branchement doit durer moins de 15 secondes) :</p>
+<table>
+<tr><th style="width:22%">Nombre de fois</th><th>Effet</th><th style="width:18%">Le réveil affiche</th></tr>
+<tr><td>3 fois</td><td>Le mot de passe de la page est effacé, et un nouveau code Wi-Fi est tiré. Tout le reste est gardé.</td><td><span class="ecran">PASS</span></td></tr>
+<tr><td>5 fois</td><td><b>Retour usine complet</b> : tous les réglages et le Wi-Fi sont effacés.</td><td><span class="ecran">rSEt</span></td></tr>
+</table>
+
+<div class="encadre attention">
+<b class="t">Donner ou revendre un réveil</b>
+Faire d'abord un retour usine (5 branchements, ou onglet <b>Plus</b>) : le réveil oublie le Wi-Fi de la maison et tous les réglages.
+</div>
+
+<div class="encadre astuce" style="margin-top:5mm">
+<b class="t">☕ Des grasses matinées sauvées ?</b>
+WakeBar Clock est gratuit et le restera. Si le réveil vous a rendu service, vous pouvez dire merci à son auteur en lui offrant un café : <b style="white-space:nowrap">ko-fi.com/airwaner</b>
+</div>
+
+<p class="pied">WakeBar Clock est un projet ouvert, partagé tel quel, sans garantie. Logiciel sous licence GPL v3, matériel sous licence CERN-OHL-S v2. Plans, logiciel, guides et nouvelles versions : <b>github.com/airwaner/WakeBar-Clock</b> · site : <b>airwaner.github.io/WakeBar-Clock</b></p>
+</section>
+
+</body></html>

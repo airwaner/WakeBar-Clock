@@ -2,6 +2,8 @@
 
 La page de réglage s'ouvre depuis un téléphone (ou un ordinateur) relié au Wi-Fi de la maison, à l'adresse **`http://wakebar.local`** (ou l'adresse IP du réveil). Pas d'application, pas de compte : la page est servie par le réveil lui-même. Pour la mise en service, voir le [guide de montage](guide-montage.md).
 
+Une **[notice à imprimer](notice/WakeBar-Clock_notice.pdf)** (PDF A4, 8 pages, imprimable en livret) reprend l'essentiel pour les parents.
+
 Pour découvrir la page sans réveil : le **[simulateur en ligne](https://airwaner.github.io/WakeBar-Clock/simulateur/)** montre exactement la même.
 
 **Sans aucun réglage, le réveil fonctionne** avec les valeurs ci-dessous. Chaque personnalisation est une option indépendante : en cocher une ne change rien aux autres.

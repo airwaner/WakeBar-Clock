@@ -2,6 +2,10 @@
 
 **Réveil-veilleuse pour enfants, libre et open source.** *([English version](README.en.md))*
 
+> 🌐 **[Le site du projet](https://airwaner.github.io/WakeBar-Clock/)** : présentation, simulateur, installation du logiciel · 📄 **[Notice à imprimer (PDF)](docs/notice/WakeBar-Clock_notice.pdf)** · 🛠️ [Monter le sien](docs/guide-montage.md)
+
+[![Offrir un café sur Ko-fi](https://img.shields.io/badge/Ko--fi-Offrir%20un%20caf%C3%A9-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/airwaner)
+
 ![WakeBar Clock dans une chambre d'enfant, la nuit : barre rouge, l'enfant dort](docs/img/photo-nuit.jpg)
 
 ### « Maman, je peux me lever ? » — la barre répond.
@@ -13,7 +17,7 @@ L'enfant ne lit pas encore l'heure ? Une **barre lumineuse** lui montre où en e
 | ![La nuit, barre rouge](docs/img/photo-nuit.jpg) | ![Peut se réveiller, jaune](docs/img/photo-reveil.jpg) | ![Peut se lever, tout vert](docs/img/photo-lever.jpg) |
 | Chiffres et barre rouges, tout doux. | On joue calmement dans son lit. | Tout passe au vert : bonjour ! |
 
-<sub>Mises en situation : illustrations générées par IA, enfants fictifs. Le comportement exact du réveil est montré plus bas par le simulateur, qui fait tourner son vrai logiciel.</sub>
+<sub>Mises en situation : illustrations générées par IA, enfants fictifs, par choix : aucun enfant ni aucune maison réels ne sont montrés. Le comportement exact du réveil est montré plus bas par le simulateur, qui fait tourner son vrai logiciel.</sub>
 
 Un **point blanc** avance le long de la barre : une moitié de barre, c'est une moitié de nuit. Le jour, la barre reste verte et avance jusqu'au coucher, avec la **sieste** dans sa couleur si vous en prévoyez une.
 
@@ -54,7 +58,7 @@ Le réveil affiche aussi l'heure (quatre chiffres) et le jour de la semaine (L M
 
 <p align="center"><img src="docs/img/page-rythme.png" width="300" alt="Page de réglage : horaires"> &nbsp; <img src="docs/img/page-affichage.png" width="300" alt="Page de réglage : affichage"></p>
 
-Guides : [monter et installer](docs/guide-montage.md) · [régler](docs/guide-reglages.md).
+Guides : [monter et installer](docs/guide-montage.md) · [régler](docs/guide-reglages.md) · [notice à imprimer (PDF)](docs/notice/WakeBar-Clock_notice.pdf).
 
 ## Fabriquer le sien
 
@@ -76,6 +80,10 @@ Guides : [monter et installer](docs/guide-montage.md) · [régler](docs/guide-re
 La carte (152 × 64 mm, 4 couches) porte 77 LED RGB adressables, un ESP32-C3, une horloge temps réel sauvegardée par pile, un capteur de lumière et un accéléromètre (pour les tapotements). Elle s'alimente et se programme par USB-C ; elle limite elle-même son courant pour tenir sur un petit chargeur.
 
 Documentation technique : [nomenclature](docs/technique/nomenclature.md) · [schéma](docs/technique/schema.md) · [implantation](docs/technique/implantation.md) · [firmware](docs/technique/firmware.md) · [historique des versions](CHANGELOG.md).
+
+## Dire merci
+
+WakeBar Clock est gratuit et le restera. S'il vous a sauvé quelques grasses matinées, vous pouvez [offrir un café à son auteur sur Ko-fi](https://ko-fi.com/airwaner) ☕
 
 ## Licences
 
